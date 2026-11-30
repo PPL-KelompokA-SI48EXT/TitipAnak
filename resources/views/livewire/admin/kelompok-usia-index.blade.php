@@ -40,6 +40,7 @@
                         <th class="px-4 py-3 font-bold">Usia Maksimum</th>
                         <th class="px-4 py-3 font-bold">Kapasitas</th>
                         <th class="px-4 py-3 font-bold">Deskripsi</th>
+                        <th class="px-4 py-3 font-bold">Aksi</th>
                     </tr>
                 </thead>
 
@@ -54,10 +55,16 @@
                             <td class="px-4 py-3">
                                 {{ $item->deskripsi ?: '—' }}
                             </td>
+                            <td class="px-4 py-3">
+                                <a href="{{ route('admin.kelompok-usia.ubah', $item->id) }}"
+                                   class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5">
+                                    Ubah
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-12 text-center">
+                            <td colspan="7" class="px-4 py-12 text-center">
                                 <div class="grid justify-items-center gap-2">
                                     <span class="text-4xl" aria-hidden="true">🧸</span>
                                     <p class="font-bold">Belum ada kelompok usia</p>

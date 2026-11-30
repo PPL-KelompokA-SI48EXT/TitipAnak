@@ -59,6 +59,10 @@ return [
                 'permission' => 'kelola master data',
                 'children' => [
                     [
+                        'label' => 'Lihat Daftar Menu Makan',
+                        'route' => 'admin.menu-makan.index',
+                    ],
+                    [
                         'label' => 'Tambah Menu Makan',
                         'route' => 'admin.menu-makan.buat',
                     ],

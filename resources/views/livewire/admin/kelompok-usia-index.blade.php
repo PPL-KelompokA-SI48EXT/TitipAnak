@@ -56,11 +56,58 @@
                                 {{ $item->deskripsi ?: '—' }}
                             </td>
                             <td class="px-4 py-3">
-                                <a href="{{ route('admin.kelompok-usia.ubah', $item->id) }}"
-                                   class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5">
-                                    Ubah
-                                </a>
-                            </td>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('admin.kelompok-usia.ubah', $item->id) }}"
+                        class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5">
+                            Ubah
+                        </a>
+
+                        <button
+                            type="button"
+                            wire:click="konfirmasiHapus({{ $item->id }})"
+                            class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-coral px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5">
+                            Hapus
+                        </button>
+
+                        @if ($kelompokUsiaIdUntukDihapus)
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div class="w-full max-w-md rounded-ta border-[1.5px] border-ink bg-paper p-6">
+            <h2 class="text-xl font-bold">Hapus Kelompok Usia?</h2>
+
+            <p class="mt-2 text-sm text-muted">
+                Apakah kamu yakin ingin menghapus kelompok usia ini?
+                Sistem akan memeriksa apakah kelompok masih digunakan oleh data anak atau jadwal shift.
+            </p>
+
+            @error('hapus')
+                <div class="mt-4 rounded-ta border-[1.5px] border-ink bg-coral p-3 text-sm">
+                    {{ $message }}
+                </div>
+            @enderror
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button
+                    type="button"
+                    wire:click="batalHapus"
+                    class="rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold">
+                    Batal
+                </button>
+
+                    <button
+                        type="button"
+                        wire:click="hapus"
+                        wire:loading.attr="disabled"
+                        wire:target="hapus"
+                        class="rounded-ta border-[1.5px] border-ink bg-coral px-4 py-2 text-sm font-semibold disabled:opacity-50">
+                        <span wire:loading.remove wire:target="hapus">Ya, Hapus</span>
+                        <span wire:loading wire:target="hapus">Memproses...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+                    </div>
+                </td>
                         </tr>
                     @empty
                         <tr>
@@ -84,3 +131,9 @@
         </div>
     </div>
 </div>
+
+@if (session()->has('success'))
+    <div class="rounded-ta border-[1.5px] border-ink bg-mint p-4 text-sm font-semibold">
+        {{ session('success') }}
+    </div>
+@endif

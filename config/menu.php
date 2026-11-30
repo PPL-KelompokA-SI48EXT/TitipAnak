@@ -52,6 +52,19 @@ return [
                     ],
                 ],
             ],
+
+            [
+                'label' => 'Kelola Menu Makan',
+                'icon' => '🍱',
+                'permission' => 'kelola master data',
+                'children' => [
+                    [
+                        'label' => 'Tambah Menu Makan',
+                        'route' => 'admin.menu-makan.buat',
+                    ],
+                ],
+            ],
+            
             ['label' => 'Pengumuman', 'icon' => '📣', 'route' => null, 'permission' => 'kelola pengumuman'],
         ],
     ],

@@ -21,6 +21,7 @@ use App\Livewire\Pengasuh\JadwalSaya;
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Admin\KelompokUsiaIndex;
 use App\Livewire\Admin\KelompokUsiaUbah;
+use App\Livewire\Admin\MenuMakanBuat;
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -105,5 +106,7 @@ Route::middleware(['web', 'auth'])->group(function () {
             ->name('kelompok-usia.buat');
         Route::get('kelompok-usia/{kelompokUsia}/ubah', KelompokUsiaUbah::class)
             ->name('kelompok-usia.ubah');
+        Route::get('menu-makan/buat', MenuMakanBuat::class)
+            ->name('menu-makan.buat');
     });
 });

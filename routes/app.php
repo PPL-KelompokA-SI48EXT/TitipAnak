@@ -20,6 +20,7 @@ use App\Livewire\Pengasuh\PenjemputIndex as PenjemputIndexPengasuh;
 use App\Livewire\Pengasuh\JadwalSaya;
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Admin\KelompokUsiaIndex;
+use App\Livewire\Admin\KelompokUsiaUbah;
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -100,8 +101,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     ->group(function () {
         Route::get('kelompok-usia', KelompokUsiaIndex::class)
             ->name('kelompok-usia.index');
-
         Route::get('kelompok-usia/buat', KelompokUsiaBuat::class)
             ->name('kelompok-usia.buat');
+        Route::get('kelompok-usia/{kelompokUsia}/ubah', KelompokUsiaUbah::class)
+            ->name('kelompok-usia.ubah');
     });
 });

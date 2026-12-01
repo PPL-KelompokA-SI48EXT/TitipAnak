@@ -13,6 +13,13 @@
             </div>
         @endif
 
+        @if (session('warning'))
+            <div role="alert" class="mb-5 flex items-center gap-2.5 rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-3 text-sm font-medium">
+                <span aria-hidden="true"><x-ikon e="⏳" /></span>
+                <span>{{ session('warning') }}</span>
+            </div>
+        @endif
+
         <form wire:submit="login" class="grid gap-5">
             {{-- Input Email --}}
             <div class="grid gap-1.5 @error('email') field--error @enderror">

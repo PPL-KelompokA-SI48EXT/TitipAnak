@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\AkunBuat;
 use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
@@ -41,6 +42,13 @@ use Illuminate\Support\Facades\Route;
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
+
+    Route::middleware('permission:kelola akun')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('akun/buat', AkunBuat::class)->name('akun.buat');
+        });
 
     Route::middleware('permission:kelola jadwal')
         ->prefix('admin')

@@ -3,9 +3,16 @@
 @endphp
 
 <div class="grid gap-6">
-    <div>
-        <h1 class="text-4xl font-bold leading-tight">Buat Akun Pengguna</h1>
-        <p class="text-muted">Buat akun baru untuk Pengasuh atau Orang Tua agar dapat masuk ke sistem.</p>
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+            <h1 class="text-4xl font-bold leading-tight">Buat Akun Pengguna</h1>
+            <p class="text-muted">Buat akun baru untuk Pengasuh atau Orang Tua agar dapat masuk ke sistem.</p>
+        </div>
+
+        <a href="{{ route('admin.akun.index') }}"
+            class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5">
+            ← Daftar Akun
+        </a>
     </div>
 
     @if (session('sukses'))

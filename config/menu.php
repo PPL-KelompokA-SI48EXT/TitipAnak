@@ -26,7 +26,13 @@ return [
     [
         'group' => 'Admin',
         'items' => [
-            ['label' => 'Akun Pengguna', 'icon' => '👥', 'route' => 'admin.akun.buat', 'permission' => 'kelola akun'],
+            [
+                'label' => 'Akun Pengguna', 'icon' => '👥', 'permission' => 'kelola akun',
+                'children' => [
+                    ['label' => 'Daftar Akun', 'route' => 'admin.akun.index'],
+                    ['label' => 'Buat Akun', 'route' => 'admin.akun.buat'],
+                ],
+            ],
             ['label' => 'Paket Layanan', 'icon' => '📦', 'route' => 'admin.paket-layanan.index', 'permission' => 'kelola master data'],
             ['label' => 'Pendaftaran', 'icon' => '📝', 'route' => 'admin.pendaftaran.index', 'permission' => 'verifikasi pendaftaran'],
             ['label' => 'Tagihan & Pembayaran', 'icon' => '💳', 'route' => 'admin.tagihan.index', 'permission' => 'kelola tagihan'],

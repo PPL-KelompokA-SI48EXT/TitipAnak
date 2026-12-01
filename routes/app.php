@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\AkunBuat;
+use App\Livewire\Admin\AkunIndex;
 use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
@@ -47,6 +48,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
+            Route::get('akun', AkunIndex::class)->name('akun.index');
             Route::get('akun/buat', AkunBuat::class)->name('akun.buat');
         });
 

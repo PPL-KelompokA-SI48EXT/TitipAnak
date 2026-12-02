@@ -94,6 +94,11 @@
             </div>
         </form>
 
+        <div class="mt-6 border-t-[1.5px] border-ink/20 pt-4 text-center text-sm">
+            <span class="text-muted">Belum punya akun Orang Tua?</span>
+            <a href="{{ route('register') }}" class="font-semibold underline hover:text-ink">Daftar di sini</a>
+        </div>
+
         {{-- Hubungan ke dev switcher saat lokal --}}
         {{-- @if (config('titipanak.dev_switcher')) --}}
             <!-- <div class="mt-6 border-t-[1.5px] border-ink/20 pt-4 text-center">

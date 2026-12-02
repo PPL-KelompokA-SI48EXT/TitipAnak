@@ -33,7 +33,9 @@ class RolePermissionSeeder extends Seeder
                 'validasi izin penjemputan',
                 'lihat jadwal sendiri',
                 'lihat catatan kesehatan',
+                'lihat pengumuman pengasuh',
             ],
+
             'orang_tua' => [
                 'kelola pendaftaran sendiri',
                 'kelola data anak',
@@ -41,6 +43,7 @@ class RolePermissionSeeder extends Seeder
                 'kelola penjemput',
                 'ajukan izin penjemputan',
                 'lihat laporan anak',
+                'lihat pengumuman orang tua',
             ],
         ];
 

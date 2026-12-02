@@ -77,6 +77,7 @@ return [
         'items' => [
             ['label' => 'Jadwal Saya', 'icon' => '🗓️', 'route' => 'pengasuh.jadwal-saya', 'permission' => 'lihat jadwal sendiri'],
             ['label' => 'Menu Makan Hari Ini', 'icon' => '🍱', 'route' => 'pengasuh.menu-makan-hari-ini', 'permission' => 'lihat jadwal sendiri'],
+            ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'pengasuh.pengumuman.index', 'permission' => 'lihat pengumuman pengasuh'],
             ['label' => 'Presensi', 'icon' => '✅', 'route' => null, 'permission' => 'presensi anak'],
             ['label' => 'Laporan Harian', 'icon' => '📒', 'route' => null, 'permission' => 'buat laporan harian'],
             ['label' => 'Laporan Insiden', 'icon' => '🚑', 'route' => null, 'permission' => 'buat laporan insiden'],
@@ -95,6 +96,7 @@ return [
             ['label' => 'Penjemput', 'icon' => '🚸', 'route' => 'orang-tua.penjemput.index', 'permission' => 'kelola penjemput'],
             ['label' => 'Izin Penjemputan', 'icon' => '🪪', 'route' => null, 'permission' => 'ajukan izin penjemputan'],
             ['label' => 'Laporan Anak', 'icon' => '📒', 'route' => null, 'permission' => 'lihat laporan anak'],
+            ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'orang-tua.pengumuman.index', 'permission' => 'lihat pengumuman orang tua'],
         ],
     ],
 ];

@@ -28,6 +28,9 @@ use App\Livewire\Pengasuh\MenuMakanHariIni;
 use App\Livewire\Admin\PengumumanBuat;
 use App\Livewire\Admin\PengumumanIndex;
 use App\Livewire\Admin\PengumumanUbah;
+use App\Livewire\Pengasuh\PengumumanIndex as PengumumanIndexPengasuh;
+use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
+
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -137,4 +140,22 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('menu-makan/{menuMakan}/ubah', MenuMakanUbah::class)
             ->name('menu-makan.ubah');
     });
+
+    // Pengumuman untuk Pengasuh
+        Route::middleware('permission:lihat pengumuman pengasuh')
+            ->prefix('pengasuh')
+            ->name('pengasuh.')
+            ->group(function () {
+                Route::get('pengumuman', PengumumanIndexPengasuh::class)
+                    ->name('pengumuman.index');
+            });
+
+        // Pengumuman untuk Orang Tua
+        Route::middleware('permission:lihat pengumuman orang tua')
+            ->prefix('orang-tua')
+            ->name('orang-tua.')
+            ->group(function () {
+                Route::get('pengumuman', PengumumanIndexOrangTua::class)
+                    ->name('pengumuman.index');
+            });
 });

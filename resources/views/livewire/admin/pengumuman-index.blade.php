@@ -25,10 +25,6 @@
                 </h2>
 
                 <div class="flex items-center gap-2">
-                    <span class="rounded-ta border-[1.5px] border-ink bg-mint px-3 py-1 text-xs font-semibold">
-                        Terbit
-                    </span>
-
                     <a
                         href="{{ route('admin.pengumuman.ubah', $item->id) }}"
                         class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-3 py-1 text-xs font-semibold"
@@ -59,6 +55,11 @@
                     Dibuat oleh:
                     {{ $item->pembuat?->nama ?? '-' }}
                 </p>
+            </div>
+            <div class="flex justify-end">
+                <span class="rounded-ta border-[1.5px] border-ink bg-mint px-3 py-1 text-xs font-semibold">
+                    Terbit
+                </span>
             </div>
         </div>
     @empty

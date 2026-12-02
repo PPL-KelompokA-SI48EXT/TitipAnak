@@ -71,8 +71,10 @@ class KirimKabarAnakTest extends TestCase
         $this->assertNotNull($kabar->fresh()->dibaca_pada);
         Livewire::test(NotifikasiKabarAnak::class)->assertSee('0 belum dibaca')->assertSee('Sedang bermain balok');
 
+        // Sesi lama berakhir karena tidak aktif (PK4-36), jadi orang tua masuk lagi keesokan harinya.
         $this->travel(1)->day();
-        $this->get(route('orang-tua.kabar-hari-ini', ['pembaruan' => $kabar->id]))
+        $this->flushSession();
+        $this->actingAs($this->orangTua)->get(route('orang-tua.kabar-hari-ini', ['pembaruan' => $kabar->id]))
             ->assertOk()
             ->assertSee('Kabar Kayla dari Pengasuh')
             ->assertSee('Sedang bermain balok');

@@ -58,8 +58,10 @@ class JadwalShiftGantiTest extends TestCase
         $this->actingAs($ortu)->get(route('orang-tua.jadwal-anak'))->assertSee('Dewi Lestari')->assertDontSee('Siti Rahmawati');
         $this->get($form)->assertForbidden();
 
+        // Sesi lama berakhir karena tidak aktif (PK4-36), jadi orang tua masuk lagi minggu berikutnya.
         $this->travel(7)->days();
-        $this->get(route('orang-tua.jadwal-anak'))->assertSee('Siti Rahmawati')->assertDontSee('Dewi Lestari');
+        $this->flushSession();
+        $this->actingAs($ortu)->get(route('orang-tua.jadwal-anak'))->assertSee('Siti Rahmawati')->assertDontSee('Dewi Lestari');
         $this->travelTo(today()->subWeek()->setTime(10, 30));
         $this->actingAs($admin);
         Livewire::test(JadwalShiftGanti::class, $parameter)->call('pakaiPengasuhRutin')->assertHasNoErrors();

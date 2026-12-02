@@ -1,9 +1,9 @@
 <?php
 
+use App\Http\Controllers\FotoKabarAnakController;
 use App\Livewire\Admin\AkunBuat;
 use App\Livewire\Admin\AkunIndex;
 use App\Livewire\Admin\AkunUbah;
-use App\Http\Controllers\FotoKabarAnakController;
 use App\Livewire\Admin\AnakDetail as AnakDetailAdmin;
 use App\Livewire\Admin\AnakIndex as AnakIndexAdmin;
 use App\Livewire\Admin\AnakUbah as AnakUbahAdmin;
@@ -26,6 +26,9 @@ use App\Livewire\Admin\PaketLayananCreate;
 use App\Livewire\Admin\PaketLayananIndex;
 use App\Livewire\Admin\PendaftaranDetail as PendaftaranDetailAdmin;
 use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
+use App\Livewire\Admin\PengumumanBuat;
+use App\Livewire\Admin\PengumumanIndex;
+use App\Livewire\Admin\PengumumanUbah;
 use App\Livewire\Admin\ProfilPengasuhBuat;
 use App\Livewire\Admin\ProfilPengasuhIndex;
 use App\Livewire\Admin\ProfilPengasuhUbah;
@@ -33,12 +36,6 @@ use App\Livewire\Admin\RekapKehadiran;
 use App\Livewire\Admin\TagihanIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\OrangTua\AkunSaya;
-use App\Livewire\Admin\PengumumanBuat;
-use App\Livewire\Admin\PengumumanIndex;
-use App\Livewire\Admin\PengumumanUbah;
-use App\Livewire\Admin\RekapKehadiran;
-use App\Livewire\Admin\TagihanIndex;
-use App\Livewire\Dashboard;
 use App\Livewire\OrangTua\AnakBuat;
 use App\Livewire\OrangTua\AnakDetail;
 use App\Livewire\OrangTua\AnakIndex;

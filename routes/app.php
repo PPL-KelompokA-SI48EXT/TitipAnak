@@ -26,6 +26,7 @@ use App\Livewire\Admin\MenuMakanIndex;
 use App\Livewire\Admin\MenuMakanUbah;
 use App\Livewire\Pengasuh\MenuMakanHariIni;
 use App\Livewire\Admin\PengumumanBuat;
+use App\Livewire\Admin\PengumumanIndex;
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -67,6 +68,9 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
+            Route::get('pengumuman', PengumumanIndex::class)
+                ->name('pengumuman.index');
+
             Route::get('pengumuman/buat', PengumumanBuat::class)
                 ->name('pengumuman.buat');
         });

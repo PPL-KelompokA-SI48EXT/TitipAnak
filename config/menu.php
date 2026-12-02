@@ -69,7 +69,7 @@ return [
                 ],
             ],
             
-            ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'admin.pengumuman.buat', 'permission' => 'kelola pengumuman'],
+            ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'admin.pengumuman.index', 'permission' => 'kelola pengumuman'],
         ],
     ],
     [

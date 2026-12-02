@@ -95,6 +95,11 @@
                                 class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
                                 Isi catatan kesehatan
                             </a>
+                        @elseif ($syarat['lengkap'] && $kunci === 'kesehatan' && $pendaftaran->anak && auth()->user()->can('kelola data anak'))
+                            <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $pendaftaran->anak, 'dari' => 'pendaftaran']) }}"
+                                class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
+                                Lihat catatan kesehatan
+                            </a>
                         @elseif (! $syarat['lengkap'] && $kunci === 'penjemput' && $pendaftaran->anak && auth()->user()->can('kelola penjemput'))
                             <a href="{{ route('orang-tua.penjemput.index') }}"
                                 class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
@@ -117,10 +122,18 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="rincian-heading" class="text-xl font-bold">Rincian</h2>
             @if ($pendaftaran->anak && auth()->user()?->can('kelola data anak'))
-                <a href="{{ route('orang-tua.anak.detail', $pendaftaran->anak) }}"
-                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
-                    Lihat detail anak
-                </a>
+                <div class="flex flex-wrap gap-2">
+                    @if ($pendaftaran->anak->catatanKesehatan)
+                        <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $pendaftaran->anak, 'dari' => 'pendaftaran']) }}"
+                            class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                            Lihat catatan kesehatan
+                        </a>
+                    @endif
+                    <a href="{{ route('orang-tua.anak.detail', $pendaftaran->anak) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                        Lihat detail anak
+                    </a>
+                </div>
             @endif
         </div>
 

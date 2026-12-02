@@ -37,6 +37,7 @@ class PendaftaranDetail extends Component
                 'paketLayanan:id,nama,harga',
                 'anak:id,pendaftaran_id,kelompok_usia_id,nama_lengkap,tanggal_lahir,jenis_kelamin',
                 'anak.kelompokUsia:id,nama',
+                'anak.catatanKesehatan:id,anak_id',
             ])
             ->findOrFail($id);
     }

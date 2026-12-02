@@ -57,4 +57,16 @@ class Anak extends Model
     {
         return $this->belongsTo(KelompokUsia::class);
     }
+    public function laporanHarian(): HasMany
+    {
+        return $this->hasMany(LaporanHarian::class);
+    }
+    public function laporanInsiden(): HasMany
+    {
+        return $this->hasMany(LaporanInsiden::class);
+    }
+    public function laporanPerkembangan(): HasMany
+    {
+        return $this->hasMany(LaporanPerkembangan::class);
+    }
 }

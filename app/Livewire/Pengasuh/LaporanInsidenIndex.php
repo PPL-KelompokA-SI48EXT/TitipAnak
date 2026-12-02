@@ -234,7 +234,12 @@ class LaporanInsidenIndex extends Component
                 $q->where('pengasuh_id', auth()->id())
                     ->orWhereIn('anak_id', $anakDiasuh->modelKeys());
             })
-            ->with(['anak.kelompokUsia:id,nama', 'pengasuh:id,nama'])
+            ->with([
+                'anak.kelompokUsia:id,nama',
+                'pengasuh:id,nama',
+                'kabarAnak' => fn ($q) => $q->where('perkembangan', true)->latest('id')->limit(1),
+            ])
+            ->withExists(['kabarAnak' => fn ($q) => $q->whereColumn('kabar_anak.anak_id', 'laporan_insiden.anak_id')])
             ->orderByDesc('waktu_kejadian')
             ->get()
             ->when($kata !== '', function ($c) use ($kata) {
@@ -249,6 +254,7 @@ class LaporanInsidenIndex extends Component
             'tanggalObjek' => $tanggal,
             'anakDiasuh' => $anakDiasuh,
             'daftarInsiden' => $daftarInsiden,
+            'anakDiasuhHariIni' => $this->anakDiasuh(today())->pluck('id'),
             'judulCepatList' => self::JUDUL_CEPAT,
             'modeUbah' => $this->insidenId !== null,
         ]);

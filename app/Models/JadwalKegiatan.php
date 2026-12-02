@@ -57,8 +57,7 @@ class JadwalKegiatan extends Model
     public static function harianUntukPengasuh(User $pengasuh, CarbonInterface $tanggal): Collection
     {
         $kelompokIds = JadwalShift::query()
-            ->milik($pengasuh)
-            ->padaTanggal($tanggal)
+            ->untukPetugasPadaTanggal($pengasuh, $tanggal)
             ->pluck('kelompok_usia_id')
             ->unique();
 

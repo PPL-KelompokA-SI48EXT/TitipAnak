@@ -16,7 +16,10 @@
             .'– '.$pekan->last()->day.' '.$bln($pekan->last()).' '.$pekan->last()->year;
 
     $jam = fn ($j) => substr($j->jam_mulai, 0, 5).' – '.substr($j->jam_selesai, 0, 5);
-    $namaDepan = fn ($j) => explode(' ', $j->pengasuh?->nama ?? '—')[0];
+    $gantiPada = fn ($j, $tgl) => $pengganti->get($j->id.'-'.$tgl->toDateString());
+    $petugas = fn ($j, $tgl) => $gantiPada($j, $tgl)?->pengasuh?->nama ?? $j->pengasuh?->nama ?? '—';
+    $shiftPada = fn ($tgl) => $perHari->get($tgl->dayOfWeekIso, collect())
+        ->filter(fn ($j) => $kata === '' || str_contains(mb_strtolower($petugas($j, $tgl)), $kata));
 @endphp
 
 <div class="grid gap-6">
@@ -134,14 +137,19 @@
                     </header>
 
                     <div class="grid min-h-24 content-start gap-2 p-2">
-                        @forelse ($perHari->get($i + 1, collect()) as $j)
+                        @forelse ($shiftPada($tgl) as $j)
                             <article wire:key="minggu-{{ $j->id }}-{{ $tgl->toDateString() }}"
                                 class="rounded-lg border-[1.5px] border-ink p-2 text-xs {{ $warna[$j->kelompok_usia_id] ?? 'bg-cream' }}">
                                 <div class="font-bold">{{ $jam($j) }}</div>
-                                <div class="mt-0.5 break-words">{{ $j->pengasuh?->nama ?? '—' }}</div>
+                                <div class="mt-0.5 break-words">{{ $petugas($j, $tgl) }}</div>
+                                @if ($gantiPada($j, $tgl))<div class="mt-0.5 font-semibold">Pengganti hari ini</div>@endif
                                 <div class="mt-1 font-semibold">{{ $j->kelompokUsia?->nama ?? '—' }}</div>
+                                @if ($tgl->gte($hariIni))
+                                    <a href="{{ route('admin.jadwal-shift.ganti', ['jadwal' => $j, 'tanggal' => $tgl->toDateString()]) }}"
+                                        class="mt-2 block rounded border border-ink bg-paper px-1.5 py-1.5 text-center font-semibold">Ganti untuk tanggal ini</a>
+                                @endif
                                 <a href="{{ route('admin.jadwal-shift.ubah', $j) }}" class="mt-1 inline-block font-semibold underline"
-                                    aria-label="Ubah shift {{ $j->pengasuh?->nama }} {{ $jam($j) }}">Ubah</a>
+                                    aria-label="Ubah shift {{ $j->pengasuh?->nama }} {{ $jam($j) }}">Ubah rutin</a>
                                 <button type="button" wire:click="konfirmasiHapus({{ $j->id }})" class="ml-2 mt-1 inline-block font-semibold underline"
                                     aria-label="Hapus shift {{ $j->pengasuh?->nama }} {{ $jam($j) }}">Hapus</button>
                             </article>
@@ -168,7 +176,7 @@
                         @foreach ($baris as $tgl)
                             @php
                                 $dalamBulan = $tgl->month === $acuan->month;
-                                $shift = $perHari->get($tgl->dayOfWeekIso, collect());
+                                $shift = $shiftPada($tgl);
                             @endphp
                             <div class="min-h-28 min-w-0 border-ink p-1.5 {{ $loop->last ? '' : 'border-r' }} {{ $dalamBulan ? 'bg-paper' : 'bg-cream/60' }}">
                                 <button type="button" wire:click="pilihTanggal('{{ $tgl->toDateString() }}')"
@@ -178,9 +186,10 @@
 
                                 @foreach ($shift->take(3) as $j)
                                     <div wire:key="bulan-{{ $j->id }}-{{ $tgl->toDateString() }}"
-                                        title="{{ $jam($j) }} · {{ $j->pengasuh?->nama }} · {{ $j->kelompokUsia?->nama }}"
+                                        title="{{ $jam($j) }} · {{ $petugas($j, $tgl) }} · {{ $j->kelompokUsia?->nama }}"
                                         class="mb-1 truncate rounded border border-ink px-1.5 py-0.5 text-[11px] font-semibold {{ $warna[$j->kelompok_usia_id] ?? 'bg-cream' }} {{ $dalamBulan ? '' : 'opacity-60' }}">
-                                        {{ substr($j->jam_mulai, 0, 5) }} {{ $namaDepan($j) }}
+                                        {{ substr($j->jam_mulai, 0, 5) }} {{ explode(' ', $petugas($j, $tgl))[0] }}
+                                        @if ($gantiPada($j, $tgl)) <span>· Pengganti</span> @endif
                                     </div>
                                 @endforeach
 

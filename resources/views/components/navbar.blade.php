@@ -16,6 +16,9 @@
         </a>
 
         <div class="ml-auto flex items-center gap-3">
+            @can('lihat jadwal anak')
+                <livewire:orang-tua.notifikasi-kabar-anak />
+            @endcan
             {{-- Menu akun: "Sebagai [peran]". Pemilih akun hanya muncul saat dev_switcher aktif. --}}
             <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
                 <button type="button" @click="open = !open" aria-haspopup="true" :aria-expanded="open"

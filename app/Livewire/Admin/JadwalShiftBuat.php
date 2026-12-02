@@ -4,8 +4,10 @@ namespace App\Livewire\Admin;
 
 use App\Models\JadwalShift;
 use App\Models\KelompokUsia;
+use App\Models\PenggantiJadwalShift;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -67,22 +69,23 @@ class JadwalShiftBuat extends Component
         $mulai = $data['jam_mulai'].':00';
         $selesai = $data['jam_selesai'].':00';
 
-        if ($this->bentrok($data, $mulai, $selesai)) {
-            $this->addError('jam_mulai', 'Pengasuh ini sudah punya shift yang bertabrakan pada hari dan jam tersebut.');
+        $berhasil = DB::transaction(function () use ($data, $mulai, $selesai): bool {
+            User::query()->lockForUpdate()->findOrFail($data['pengasuh_id']);
+            if ($this->bentrok($data, $mulai, $selesai)) {
+                $this->addError('jam_mulai', 'Pengasuh ini sudah punya shift yang bertabrakan pada hari dan jam tersebut.');
 
-            return;
+                return false;
+            }
+
+            JadwalShift::create([...$data, 'jam_mulai' => $mulai, 'jam_selesai' => $selesai]);
+
+            return true;
+        }, attempts: 3);
+
+        if ($berhasil) {
+            $this->reset('pengasuh_id', 'kelompok_usia_id', 'hari');
+            session()->flash('sukses', 'Jadwal shift berhasil dibuat.');
         }
-
-        JadwalShift::create([
-            'pengasuh_id' => $data['pengasuh_id'],
-            'kelompok_usia_id' => $data['kelompok_usia_id'],
-            'hari' => $data['hari'],
-            'jam_mulai' => $mulai,
-            'jam_selesai' => $selesai,
-        ]);
-
-        $this->reset('pengasuh_id', 'kelompok_usia_id', 'hari');
-        session()->flash('sukses', 'Jadwal shift berhasil dibuat.');
     }
 
     /**
@@ -96,10 +99,14 @@ class JadwalShiftBuat extends Component
         return JadwalShift::query()
             ->where('pengasuh_id', $data['pengasuh_id'])
             ->where('hari', $data['hari'])
-            ->where('jam_mulai', '<', $selesai)
-            ->where('jam_selesai', '>', $mulai)
+            ->padaJam($mulai, $selesai)
             ->when($kecualiId !== null, fn ($query) => $query->whereKeyNot($kecualiId))
-            ->exists();
+            ->exists()
+            || PenggantiJadwalShift::query()->where('pengasuh_id', $data['pengasuh_id'])
+                ->where('tanggal', '>=', today()->toDateString())
+                ->whereHas('jadwalShift', fn ($query) => $query->where('hari', $data['hari'])->padaJam($mulai, $selesai)
+                    ->when($kecualiId !== null, fn ($shift) => $shift->whereKeyNot($kecualiId)))
+                ->exists();
     }
 
     public function render(): View

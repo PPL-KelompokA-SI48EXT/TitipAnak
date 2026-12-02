@@ -71,7 +71,7 @@
     @else
         <div class="grid gap-4">
             @foreach ($daftarInsiden as $insiden)
-                <article wire:key="insiden-{{ $insiden->id }}" class="rounded-ta border-[1.5px] border-ink bg-paper p-5">
+                <article id="insiden-{{ $insiden->id }}" wire:key="insiden-{{ $insiden->id }}" class="scroll-mt-20 rounded-ta border-[1.5px] border-ink bg-paper p-5">
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="flex items-start gap-3.5">
                             <span class="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-coral text-base font-bold">
@@ -97,10 +97,15 @@
                             </div>
                         </div>
 
+                        <div class="flex flex-wrap gap-2">
+                        @if ($insiden->kabar_anak_exists && $anakDiasuhHariIni->contains($insiden->anak_id))
+                            <a href="{{ route('pengasuh.kirim-kabar-anak', ['insiden' => $insiden->id]) }}" class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-3 text-sm font-semibold">Kirim perkembangan</a>
+                        @endif
                         <button type="button" wire:click="mulaiUbah({{ $insiden->id }})"
                             class="inline-flex items-center gap-1.5 rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
                             <x-ikon e="✏️" class="size-4" /> Ubah / Tambah Info
                         </button>
+                        </div>
                     </div>
 
                     <div class="mt-4 grid gap-3 border-t border-ink/20 pt-4 text-sm sm:grid-cols-2">
@@ -116,6 +121,12 @@
                             </p>
                         </div>
                     </div>
+                    @if (($perkembangan = $insiden->kabarAnak->first()) && $perkembangan->anak_id === $insiden->anak_id)
+                        <div class="mt-3 rounded-lg border border-ink/30 bg-blue/30 p-3 text-sm">
+                            <p class="font-semibold">Perkembangan yang dikirim · {{ $perkembangan->waktu_kejadian->format('d/m H:i') }}</p>
+                            <p class="mt-1 whitespace-pre-line">{{ $perkembangan->kondisi }}</p>
+                        </div>
+                    @endif
                 </article>
             @endforeach
         </div>

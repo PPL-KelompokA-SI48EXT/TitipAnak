@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FotoKabarAnakController;
 use App\Livewire\Admin\AnakDetail as AnakDetailAdmin;
 use App\Livewire\Admin\AnakIndex as AnakIndexAdmin;
 use App\Livewire\Admin\AnakUbah as AnakUbahAdmin;
@@ -7,6 +8,7 @@ use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
 use App\Livewire\Admin\JadwalShiftBuat;
+use App\Livewire\Admin\JadwalShiftGanti;
 use App\Livewire\Admin\JadwalShiftIndex;
 use App\Livewire\Admin\JadwalShiftUbah;
 use App\Livewire\Admin\KelompokUsiaBuat;
@@ -51,6 +53,7 @@ use App\Livewire\Pengasuh\CatatanKesehatanIndex as CatatanKesehatanIndexPengasuh
 use App\Livewire\Pengasuh\IzinPenjemputanIndex as IzinPenjemputanIndexPengasuh;
 use App\Livewire\Pengasuh\JadwalKegiatanHarian;
 use App\Livewire\Pengasuh\JadwalSaya;
+use App\Livewire\Pengasuh\KirimKabarAnak;
 use App\Livewire\Pengasuh\LaporanHarianIndex;
 use App\Livewire\Pengasuh\LaporanInsidenIndex;
 use App\Livewire\Pengasuh\MenuMakanHariIni;
@@ -71,6 +74,8 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('jadwal-shift', JadwalShiftIndex::class)->name('jadwal-shift.index');
             Route::get('jadwal-shift/buat', JadwalShiftBuat::class)->name('jadwal-shift.buat');
             Route::get('jadwal-shift/{jadwal}/ubah', JadwalShiftUbah::class)->name('jadwal-shift.ubah');
+            Route::get('jadwal-shift/{jadwal}/ganti/{tanggal}', JadwalShiftGanti::class)
+                ->where('tanggal', '[0-9]{4}-[0-9]{2}-[0-9]{2}')->name('jadwal-shift.ganti');
 
             Route::get('jadwal-kegiatan', JadwalKegiatanIndex::class)->name('jadwal-kegiatan.index');
             Route::get('jadwal-kegiatan/buat', JadwalKegiatanBuat::class)->name('jadwal-kegiatan.buat');
@@ -192,7 +197,8 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->prefix('orang-tua')
         ->name('orang-tua.')
         ->group(function () {
-            Route::get('kabar-hari-ini', KabarHariIni::class)->name('kabar-hari-ini');
+            Route::get('kabar-hari-ini/{pembaruan?}', KabarHariIni::class)->whereNumber('pembaruan')->name('kabar-hari-ini');
+            Route::get('kabar-anak/{kabar}/foto', FotoKabarAnakController::class)->whereNumber('kabar')->name('kabar-anak.foto');
             Route::get('jadwal-anak', JadwalAnak::class)->name('jadwal-anak');
         });
 
@@ -202,6 +208,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->group(function () {
             Route::get('jadwal-saya', JadwalSaya::class)->name('jadwal-saya');
             Route::get('jadwal-kegiatan', JadwalKegiatanHarian::class)->name('jadwal-kegiatan');
+            Route::get('kirim-kabar-anak', KirimKabarAnak::class)->name('kirim-kabar-anak');
             Route::get('menu-makan-hari-ini', MenuMakanHariIni::class)->name('menu-makan-hari-ini');
         });
 

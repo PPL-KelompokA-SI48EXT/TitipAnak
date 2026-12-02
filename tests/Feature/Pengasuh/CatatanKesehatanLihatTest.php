@@ -157,6 +157,33 @@ class CatatanKesehatanLihatTest extends TestCase
         $halaman->call('$refresh')->assertNotFound();
     }
 
+    public function test_pengasuh_pengganti_melihat_catatan_dan_pengasuh_rutin_kehilangan_akses_hari_ini(): void
+    {
+        $anak = $this->buatAnak('Aisyah Putri', $this->kelompok);
+        CatatanKesehatan::create(['anak_id' => $anak->id, 'alergi' => 'Alergi telur']);
+        $pengganti = User::factory()->create()->assignRole('pengasuh');
+        $shift = JadwalShift::query()->firstOrFail();
+        $shift->pengganti()->create([
+            'tanggal' => today()->toDateString(),
+            'pengasuh_id' => $pengganti->id,
+        ]);
+
+        $this->actingAs($pengganti)
+            ->get(route('pengasuh.catatan-kesehatan.index'))
+            ->assertSee('Aisyah Putri');
+        $this->actingAs($pengganti)
+            ->get(route('pengasuh.catatan-kesehatan.detail', $anak))
+            ->assertOk()
+            ->assertSee('Alergi telur');
+
+        $this->actingAs($this->pengasuh)
+            ->get(route('pengasuh.catatan-kesehatan.index'))
+            ->assertDontSee('Aisyah Putri');
+        $this->actingAs($this->pengasuh)
+            ->get(route('pengasuh.catatan-kesehatan.detail', $anak))
+            ->assertNotFound();
+    }
+
     public function test_tanpa_shift_daftar_kosong(): void
     {
         JadwalShift::query()->delete();

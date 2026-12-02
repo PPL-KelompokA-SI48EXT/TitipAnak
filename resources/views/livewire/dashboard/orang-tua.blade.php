@@ -19,6 +19,16 @@
     }
 @endphp
 
+@if ($insiden = $data['insidenBaru'])
+    <section class="flex flex-wrap items-center justify-between gap-3 rounded-ta border-[1.5px] border-ink bg-coral/35 px-4 py-3">
+        <div>
+            <p class="font-bold">Kabar penting tentang {{ $insiden->anak->nama_lengkap }}</p>
+            <p class="text-sm">{{ $insiden->judul }} · {{ $insiden->waktu_kejadian->format('d/m H:i') }}</p>
+        </div>
+        <button type="button" wire:click="bukaKabar({{ $insiden->id }})" class="inline-flex min-h-11 items-center rounded-ta border border-ink bg-paper px-3 text-sm font-semibold">Lihat kabar {{ $insiden->anak->nama_lengkap }}</button>
+    </section>
+@endif
+
 <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
     <x-dashboard.kartu warna="bg-blue" ikon="🧒" label="Anak saya" :nilai="$data['anak']->count()" ket="aktif di daycare" :href="route('orang-tua.kabar-hari-ini')" />
     <x-dashboard.kartu warna="bg-mint" ikon="🏠" label="Sedang di daycare" :nilai="$data['anak']->where('status', 'hadir')->count()" ket="anak yang sudah tiba" :href="route('orang-tua.kabar-hari-ini')" />
@@ -34,11 +44,15 @@
             <a href="{{ route('orang-tua.kabar-hari-ini') }}" class="text-sm font-semibold underline">Lihat selengkapnya →</a>
         </header>
         @forelse ($data['anak'] as $d)
-            @php $a = $d['anak']; $h = $d['kehadiran']; @endphp
+            @php $a = $d['anak']; $h = $d['kehadiran']; $kabar = $d['kabar']; @endphp
             <div class="flex flex-wrap items-center gap-3 border-t border-ink px-4 py-3 first:border-t-0" wire:key="anak-{{ $a->id }}">
                 <span class="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-lg font-bold" aria-hidden="true">{{ mb_strtoupper(mb_substr($a->nama_lengkap, 0, 1)) }}</span>
                 <div class="min-w-0 flex-1">
                     <div class="font-bold">{{ $a->nama_lengkap }}</div>
+                    @if ($kabar)
+                        <button type="button" wire:click="bukaKabar({{ $kabar->id }})" class="text-left text-sm font-semibold underline">{{ $kabar->judul }}</button>
+                        <p class="text-xs text-muted">Pukul {{ $kabar->waktu_kejadian->format('H:i') }} · Dicatat {{ $kabar->pengasuh?->nama ?? 'Pengasuh' }}</p>
+                    @endif
                     <div class="text-sm text-muted">
                         @if (! $h)
                             Belum tiba di daycare

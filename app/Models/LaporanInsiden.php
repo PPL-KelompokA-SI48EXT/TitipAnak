@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'anak_id',
@@ -35,6 +36,11 @@ class LaporanInsiden extends Model
     public function pengasuh(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pengasuh_id');
+    }
+
+    public function kabarAnak(): HasMany
+    {
+        return $this->hasMany(KabarAnak::class);
     }
 
     public function scopePadaTanggal(Builder $query, CarbonInterface $tanggal): void

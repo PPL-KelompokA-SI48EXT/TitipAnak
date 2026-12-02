@@ -25,6 +25,9 @@
                     <div>
                         <div class="text-2xl font-bold leading-tight">{{ $s->kelompokUsia?->nama ?? '—' }}</div>
                         <div class="text-sm">Shift {{ $jam($s) }}</div>
+                        @if ($s->pengganti->isNotEmpty())
+                            <div class="mt-1 text-sm font-semibold">Anda bertugas sebagai pengganti hari ini</div>
+                        @endif
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         @if ($berlangsung)

@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['anak_id', 'riwayat_medis', 'alergi', 'pantangan_makanan', 'catatan'])]
 class CatatanKesehatan extends Model
 {
+    /** Batas panjang maksimal setiap kolom teks catatan kesehatan. */
+    public const MAKS_KARAKTER = 1000;
+
     protected $table = 'catatan_kesehatan';
 
     public function anak(): BelongsTo

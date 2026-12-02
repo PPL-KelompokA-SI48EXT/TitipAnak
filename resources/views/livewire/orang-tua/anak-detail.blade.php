@@ -33,6 +33,13 @@
         </div>
     </div>
 
+    @if (session('sukses'))
+        <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="✅" /></span>
+            <span><b>Berhasil.</b> {{ session('sukses') }}</span>
+        </div>
+    @endif
+
     @if ($alert)
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink px-4 py-3 text-sm {{ $alert[0] }}">
             <x-ikon :e="$alert[1]" />
@@ -118,7 +125,15 @@
     @endif
 
     <section aria-labelledby="kesehatan-heading" class="{{ $kartu }}">
-        <h2 id="kesehatan-heading" class="text-xl font-bold">Catatan kesehatan</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="kesehatan-heading" class="text-xl font-bold">Catatan kesehatan</h2>
+            @if (! $catatanKesehatan && auth()->user()?->can('kelola data anak'))
+                <a href="{{ route('orang-tua.catatan-kesehatan.buat', $anak) }}"
+                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                    Isi catatan kesehatan
+                </a>
+            @endif
+        </div>
 
         @if ($catatanKesehatan)
             <dl class="grid items-start gap-x-6 gap-y-4 text-sm sm:grid-cols-2">

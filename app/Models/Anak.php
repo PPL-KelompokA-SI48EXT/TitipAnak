@@ -34,7 +34,7 @@ class Anak extends Model
     {
         $query->where('status', 'aktif')->whereIn(
             'kelompok_usia_id',
-            JadwalShift::query()->milik($pengasuh)->padaTanggal($tanggal)->select('kelompok_usia_id')
+            JadwalShift::query()->untukPetugasPadaTanggal($pengasuh, $tanggal)->select('kelompok_usia_id')
         );
     }
 

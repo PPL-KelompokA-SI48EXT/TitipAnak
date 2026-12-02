@@ -4,6 +4,7 @@ use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
 use App\Livewire\Admin\JadwalShiftBuat;
+use App\Livewire\Admin\JadwalShiftGanti;
 use App\Livewire\Admin\JadwalShiftIndex;
 use App\Livewire\Admin\JadwalShiftUbah;
 use App\Livewire\Admin\KelompokUsiaBuat;
@@ -49,6 +50,8 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('jadwal-shift', JadwalShiftIndex::class)->name('jadwal-shift.index');
             Route::get('jadwal-shift/buat', JadwalShiftBuat::class)->name('jadwal-shift.buat');
             Route::get('jadwal-shift/{jadwal}/ubah', JadwalShiftUbah::class)->name('jadwal-shift.ubah');
+            Route::get('jadwal-shift/{jadwal}/ganti/{tanggal}', JadwalShiftGanti::class)
+                ->where('tanggal', '[0-9]{4}-[0-9]{2}-[0-9]{2}')->name('jadwal-shift.ganti');
 
             Route::get('jadwal-kegiatan', JadwalKegiatanIndex::class)->name('jadwal-kegiatan.index');
             Route::get('jadwal-kegiatan/buat', JadwalKegiatanBuat::class)->name('jadwal-kegiatan.buat');

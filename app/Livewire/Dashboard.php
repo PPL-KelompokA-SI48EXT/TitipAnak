@@ -5,10 +5,14 @@ namespace App\Livewire;
 use App\Models\Anak;
 use App\Models\JadwalKegiatan;
 use App\Models\JadwalShift;
+use App\Models\KabarAnak;
 use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
+use App\Models\LampiranLaporan;
+use App\Models\LaporanHarian;
 use App\Models\Pendaftaran;
 use App\Models\Tagihan;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,12 +22,22 @@ use Livewire\Component;
 /**
  * PBI-20: dashboard per peran (gambaran umum dalam satu layar).
  *
- * Hanya membaca data yang sudah ada. Bagian yang bergantung pada fitur yang belum jadi (pengumuman, laporan harian,
- * foto kegiatan) ditandai "segera hadir" di tampilan.
+ * Hanya membaca data yang sudah ada. Bagian yang bergantung pada fitur yang belum masuk main (pengumuman, PBI-07)
+ * ditandai "segera hadir" di tampilan.
  */
 #[Title('Dashboard')]
 class Dashboard extends Component
 {
+    public function bukaKabar(int $id): void
+    {
+        $user = auth()->user();
+        abort_unless($user?->can('lihat jadwal anak'), 403);
+
+        $kabar = KabarAnak::query()->untukOrangTua($user)->findOrFail($id);
+        $kabar->tandaiDibaca();
+        $this->redirectRoute('orang-tua.kabar-hari-ini', ['pembaruan' => $id]);
+    }
+
     public function render(): View
     {
         $user = auth()->user();
@@ -157,9 +171,23 @@ class Dashboard extends Component
             ->orderBy('jatuh_tempo')
             ->get(['id', 'jumlah', 'jatuh_tempo']);
 
+        $bolehLaporan = $user->can('lihat laporan anak');
+        $kabarHariIni = collect();
+        $insidenBaru = null;
+        if ($user->can('lihat jadwal anak')) {
+            $kabar = KabarAnak::query()->untukOrangTua($user);
+            $insidenBaru = (clone $kabar)->whereNotNull('laporan_insiden_id')->whereNull('dibaca_pada')
+                ->with('anak:id,nama_lengkap')->latest('id')->first();
+            $kabarHariIni = $kabar->whereIn('anak_id', $anak->modelKeys())->padaTanggal($hariIni)
+                ->with('pengasuh:id,nama')->orderByDesc('waktu_kejadian')->orderByDesc('id')
+                ->get()->unique('anak_id')->keyBy('anak_id');
+        }
+
         return [
+            'insidenBaru' => $insidenBaru,
             'anak' => $anak->map(fn (Anak $a) => [
                 'anak' => $a,
+                'kabar' => $kabarHariIni->get($a->id),
                 'kehadiran' => $kehadiran->get($a->id),
                 'status' => $this->statusKehadiran($kehadiran->get($a->id)),
             ]),
@@ -169,6 +197,53 @@ class Dashboard extends Component
             'nominalBelumLunas' => (float) $tagihan->sum('jumlah'),
             'tagihanTerlambat' => $tagihan->filter(fn (Tagihan $t) => $t->jatuh_tempo !== null && $t->jatuh_tempo->lt($hariIni))->count(),
             'jatuhTempoTerdekat' => $tagihan->first(fn (Tagihan $t) => $t->jatuh_tempo !== null)?->jatuh_tempo,
+            'bolehLihatLaporan' => $bolehLaporan,
+            'laporanTerbaru' => $bolehLaporan ? $this->laporanTerbaru($anak, $hariIni) : collect(),
+            'fotoTerbaru' => $bolehLaporan ? $this->fotoTerbaru($anak, $hariIni) : collect(),
         ];
+    }
+
+    /**
+     * PK4-142: laporan harian terakhir (sampai hari ini) untuk tiap anak aktif.
+     *
+     * @param  Collection<int, Anak>  $anak
+     * @return Collection<int, array{anak: Anak, laporan: ?LaporanHarian}>
+     */
+    private function laporanTerbaru(Collection $anak, Carbon $hariIni): Collection
+    {
+        return $anak->map(fn (Anak $a) => [
+            'anak' => $a,
+            'laporan' => LaporanHarian::query()
+                ->where('anak_id', $a->id)
+                ->whereDate('tanggal', '<=', $hariIni->toDateString())
+                ->with('pengasuh:id,nama')
+                ->withCount('lampiran')
+                ->orderByDesc('tanggal')
+                ->first(),
+        ]);
+    }
+
+    /**
+     * PK4-142: foto kegiatan terbaru dari laporan harian anak-anak milik orang tua ini.
+     *
+     * @param  Collection<int, Anak>  $anak
+     * @return Collection<int, LampiranLaporan>
+     */
+    private function fotoTerbaru(Collection $anak, Carbon $hariIni): Collection
+    {
+        $namaAnak = $anak->pluck('nama_lengkap', 'id');
+
+        return LampiranLaporan::query()
+            ->join('laporan_harian', 'laporan_harian.id', '=', 'lampiran_laporan.laporan_harian_id')
+            ->whereIn('laporan_harian.anak_id', $anak->modelKeys())
+            ->whereDate('laporan_harian.tanggal', '<=', $hariIni->toDateString())
+            ->orderByDesc('laporan_harian.tanggal')
+            ->orderByDesc('lampiran_laporan.id')
+            ->limit(6)
+            ->get(['lampiran_laporan.*', 'laporan_harian.anak_id', 'laporan_harian.tanggal as tanggal_laporan'])
+            ->each(function (LampiranLaporan $f) use ($namaAnak) {
+                $f->setAttribute('tanggal_laporan', Carbon::parse($f->getAttribute('tanggal_laporan')));
+                $f->setAttribute('nama_anak', $namaAnak->get($f->getAttribute('anak_id')));
+            });
     }
 }

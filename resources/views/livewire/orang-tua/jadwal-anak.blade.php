@@ -36,6 +36,9 @@
                             <li wire:key="shift-{{ $s->id }}" class="flex items-center gap-2 rounded-ta border-[1.5px] border-ink bg-blue px-3 py-1.5 text-sm">
                                 <span aria-hidden="true"><x-ikon e="🧑‍🍼" /></span>
                                 <span class="font-semibold">{{ $s->pengasuh?->nama ?? 'Pengasuh' }}</span>
+                                @if ($s->pengganti->isNotEmpty())
+                                    <span class="text-xs text-muted">Pengganti hari ini</span>
+                                @endif
                                 <span class="text-muted">{{ $jam($s) }}</span>
                             </li>
                         @endforeach

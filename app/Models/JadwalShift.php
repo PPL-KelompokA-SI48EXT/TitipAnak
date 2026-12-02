@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['pengasuh_id', 'kelompok_usia_id', 'hari', 'jam_mulai', 'jam_selesai'])]
 class JadwalShift extends Model
@@ -37,6 +38,23 @@ class JadwalShift extends Model
         $query->where('hari', $tanggal->dayOfWeekIso);
     }
 
+    public function scopeUntukPetugasPadaTanggal(Builder $query, User $pengasuh, CarbonInterface $tanggal): void
+    {
+        $tanggalKunci = $tanggal->toDateString();
+
+        $query->padaTanggal($tanggal)->where(function (Builder $shift) use ($pengasuh, $tanggalKunci) {
+            $shift->where(fn (Builder $rutin) => $rutin->milik($pengasuh)
+                ->whereDoesntHave('pengganti', fn (Builder $ganti) => $ganti->where('tanggal', $tanggalKunci)))
+                ->orWhereHas('pengganti', fn (Builder $ganti) => $ganti
+                    ->where('tanggal', $tanggalKunci)->where('pengasuh_id', $pengasuh->id));
+        });
+    }
+
+    public function scopePadaJam(Builder $query, string $mulai, string $selesai): void
+    {
+        $query->where('jam_mulai', '<', $selesai)->where('jam_selesai', '>', $mulai);
+    }
+
     /**
      * Shift pengasuh pada tanggal itu beserta kelompok usia dan anak aktif yang menjadi tanggung jawabnya.
      *
@@ -45,9 +63,12 @@ class JadwalShift extends Model
     public static function tanggungJawab(User $pengasuh, CarbonInterface $tanggal): Collection
     {
         return static::query()
-            ->milik($pengasuh)
-            ->padaTanggal($tanggal)
-            ->with(['kelompokUsia', 'kelompokUsia.anak' => fn ($q) => $q->orderBy('nama_lengkap')])
+            ->untukPetugasPadaTanggal($pengasuh, $tanggal)
+            ->with([
+                'kelompokUsia',
+                'kelompokUsia.anak' => fn ($q) => $q->orderBy('nama_lengkap'),
+                'pengganti' => fn ($query) => $query->where('tanggal', $tanggal->toDateString()),
+            ])
             ->orderBy('jam_mulai')
             ->orderBy('id')
             ->get();
@@ -71,10 +92,18 @@ class JadwalShift extends Model
         return static::query()
             ->whereIn('kelompok_usia_id', $ids)
             ->padaTanggal($tanggal)
-            ->with('pengasuh:id,nama')
+            ->with([
+                'pengasuh:id,nama',
+                'pengganti' => fn ($query) => $query->where('tanggal', $tanggal->toDateString())->with('pengasuh:id,nama'),
+            ])
             ->orderBy('jam_mulai')
             ->orderBy('id')
             ->get()
+            ->each(function (JadwalShift $shift): void {
+                if ($ganti = $shift->pengganti->first()) {
+                    $shift->setRelation('pengasuh', $ganti->pengasuh);
+                }
+            })
             ->groupBy('kelompok_usia_id');
     }
 
@@ -101,5 +130,10 @@ class JadwalShift extends Model
     public function kelompokUsia(): BelongsTo
     {
         return $this->belongsTo(KelompokUsia::class);
+    }
+
+    public function pengganti(): HasMany
+    {
+        return $this->hasMany(PenggantiJadwalShift::class);
     }
 }

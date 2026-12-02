@@ -8,7 +8,7 @@
 @endphp
 
 <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <x-dashboard.kartu warna="bg-blue" ikon="🧒" label="Anak aktif" :nilai="$data['anakAktif']" ket="terdaftar di daycare" />
+    <x-dashboard.kartu warna="bg-blue" ikon="🧒" label="Anak aktif" :nilai="$data['anakAktif']" ket="terdaftar di daycare" :href="auth()->user()?->can('verifikasi pendaftaran') ? route('admin.anak.index') : null" />
     <x-dashboard.kartu warna="bg-mint" ikon="🏠" label="Hadir hari ini" :nilai="$data['hadir'] + $data['pulang']" :ket="'dari '.$data['anakAktif'].' anak aktif'" :href="route('admin.kehadiran.rekap')" />
     <x-dashboard.kartu warna="bg-yellow" ikon="⏳" label="Menunggu verifikasi" :nilai="$data['pendaftaranMenunggu']" ket="pendaftaran baru" :href="route('admin.pendaftaran.index')" />
     <x-dashboard.kartu warna="bg-coral" ikon="💳" label="Tagihan belum lunas" :nilai="$data['tagihanBelumLunas']" :ket="$rupiah($data['nominalBelumLunas'])" :href="route('admin.tagihan.index')" />

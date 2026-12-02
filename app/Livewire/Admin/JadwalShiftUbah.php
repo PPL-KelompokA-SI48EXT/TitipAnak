@@ -5,7 +5,9 @@ namespace App\Livewire\Admin;
 use App\Models\JadwalShift;
 use App\Models\KelompokUsia;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 
@@ -39,29 +41,49 @@ class JadwalShiftUbah extends JadwalShiftBuat
         $mulai = $data['jam_mulai'].':00';
         $selesai = $data['jam_selesai'].':00';
 
-        if ($this->bentrok($data, $mulai, $selesai, $this->jadwalId)) {
-            $this->addError('jam_mulai', 'Pengasuh ini sudah punya shift yang bertabrakan pada hari dan jam tersebut.');
+        $berhasil = DB::transaction(function () use ($data, $mulai, $selesai): bool {
+            $jadwal = JadwalShift::query()->lockForUpdate()->find($this->jadwalId);
+            if (! $jadwal) {
+                $this->jadwalHilang();
 
-            return;
+                return false;
+            }
+
+            $penggantian = $jadwal->pengganti()->where('tanggal', '>=', today()->toDateString())->get();
+            $petugas = User::query()->whereKey($penggantian->pluck('pengasuh_id')->push($data['pengasuh_id'])->all())
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+            if ($penggantian->isNotEmpty() && (int) $data['hari'] !== (int) $jadwal->hari) {
+                $this->addError('hari', 'Shift ini sudah punya pengganti untuk tanggal '.$penggantian->min('tanggal').'. Kembalikan jadwal tanggal tersebut ke pengasuh rutin sebelum mengubah hari.');
+
+                return false;
+            }
+
+            if ($this->bentrok($data, $mulai, $selesai, $jadwal->id)) {
+                $this->addError('jam_mulai', 'Pengasuh ini sudah punya shift yang bertabrakan pada hari dan jam tersebut.');
+
+                return false;
+            }
+
+            foreach ($penggantian as $ganti) {
+                $pengasuh = $petugas->get($ganti->pengasuh_id);
+                if (JadwalShift::query()->untukPetugasPadaTanggal($pengasuh, Carbon::parse($ganti->tanggal))
+                    ->padaJam($mulai, $selesai)->whereKeyNot($jadwal->id)->exists()) {
+                    $this->addError('jam_mulai', $pengasuh->nama.' sudah punya shift yang bertabrakan pada '.$ganti->tanggal.'.');
+
+                    return false;
+                }
+            }
+
+            $jadwal->update([...$data, 'jam_mulai' => $mulai, 'jam_selesai' => $selesai]);
+
+            return true;
+        }, attempts: 3);
+
+        if ($berhasil) {
+            session()->flash('sukses', 'Jadwal shift berhasil diubah.');
+            $this->redirectRoute('admin.jadwal-shift.index');
         }
-
-        $jadwal = JadwalShift::find($this->jadwalId);
-        if (! $jadwal) {
-            $this->jadwalHilang();
-
-            return;
-        }
-
-        $jadwal->update([
-            'pengasuh_id' => $data['pengasuh_id'],
-            'kelompok_usia_id' => $data['kelompok_usia_id'],
-            'hari' => $data['hari'],
-            'jam_mulai' => $mulai,
-            'jam_selesai' => $selesai,
-        ]);
-
-        session()->flash('sukses', 'Jadwal shift berhasil diubah.');
-        $this->redirectRoute('admin.jadwal-shift.index');
     }
 
     /** Jadwal dihapus admin lain saat form ini terbuka: kembali ke daftar dengan pesan, bukan halaman error. */

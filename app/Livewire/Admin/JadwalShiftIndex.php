@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\JadwalShift;
 use App\Models\KelompokUsia;
+use App\Models\PenggantiJadwalShift;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -13,7 +14,7 @@ use Livewire\Component;
 /**
  * PBI-14b: Admin melihat seluruh jadwal shift untuk memantau penugasan.
  *
- * Jadwal shift berpola mingguan (hari 1-7), jadi kalender hanya memetakan pola itu ke tanggal.
+ * Kalender memadukan pola mingguan dengan pengganti pada tanggal tertentu.
  * Tampilan: minggu (kolom per hari), bulan (grid bulanan), dan daftar (tabel).
  */
 #[Title('Jadwal Shift')]
@@ -119,12 +120,25 @@ class JadwalShiftIndex extends Component
     {
         $mode = in_array($this->mode, self::MODE, true) ? $this->mode : 'minggu';
         $acuan = $this->acuan();
+        $awalPekan = $acuan->copy()->startOfWeek(Carbon::MONDAY);
+        $awalBulan = $acuan->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY);
+        $akhirBulan = $acuan->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
+        $pengganti = $mode === 'daftar' ? collect() : PenggantiJadwalShift::query()
+            ->whereBetween('tanggal', $mode === 'bulan'
+                ? [$awalBulan->toDateString(), $akhirBulan->toDateString()]
+                : [$awalPekan->toDateString(), $awalPekan->copy()->addDays(6)->toDateString()])
+            ->with('pengasuh:id,nama')->get()->keyBy(fn ($ganti) => $ganti->jadwal_shift_id.'-'.$ganti->tanggal);
+        $kata = mb_strtolower(trim($this->q));
 
         $jadwal = JadwalShift::query()
             ->with(['pengasuh:id,nama', 'kelompokUsia:id,nama'])
-            ->when($this->q !== '', fn ($query) => $query->whereHas(
-                'pengasuh', fn ($p) => $p->where('nama', 'like', '%'.trim($this->q).'%')
-            ))
+            ->when($kata !== '', function ($query) use ($kata, $pengganti) {
+                $idPengganti = $pengganti->filter(fn ($ganti) => str_contains(mb_strtolower($ganti->pengasuh->nama), $kata))
+                    ->pluck('jadwal_shift_id');
+                $query->where(fn ($shift) => $shift
+                    ->whereHas('pengasuh', fn ($p) => $p->where('nama', 'like', '%'.trim($this->q).'%'))
+                    ->orWhereIn('id', $idPengganti));
+            })
             ->when($this->kelompok !== '', fn ($query) => $query->where('kelompok_usia_id', $this->kelompok))
             ->when($mode === 'daftar' && $this->hari !== '', fn ($query) => $query->where('hari', $this->hari))
             ->orderBy('hari')
@@ -133,14 +147,12 @@ class JadwalShiftIndex extends Component
             ->get();
 
         // Pekan yang memuat tanggal acuan (Senin-Minggu).
-        $awalPekan = $acuan->copy()->startOfWeek(Carbon::MONDAY);
         $pekan = collect(range(0, 6))->map(fn ($i) => $awalPekan->copy()->addDays($i));
 
         // Grid bulan: minggu-minggu penuh yang menutupi bulan acuan.
-        $hari = $acuan->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY);
-        $akhir = $acuan->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
+        $hari = $awalBulan->copy();
         $grid = [];
-        while ($hari->lte($akhir)) {
+        while ($hari->lte($akhirBulan)) {
             $grid[] = collect(range(0, 6))->map(fn ($i) => $hari->copy()->addDays($i));
             $hari->addWeek();
         }
@@ -150,6 +162,8 @@ class JadwalShiftIndex extends Component
             'acuan' => $acuan,
             'jadwal' => $jadwal,
             'perHari' => $jadwal->groupBy('hari'),
+            'pengganti' => $pengganti,
+            'kata' => $kata,
             'semua' => JadwalShift::count(),
             'hapusJadwal' => $this->hapusId ? JadwalShift::with(['pengasuh:id,nama', 'kelompokUsia:id,nama'])->find($this->hapusId) : null,
             'pekan' => $pekan,

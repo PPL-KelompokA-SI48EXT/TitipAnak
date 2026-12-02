@@ -23,6 +23,8 @@ class ProfilPengasuhIndex extends Component
     #[Url(except: '')]
     public string $status = '';
 
+    public ?int $hapusId = null;
+
     public function updated(string $name): void
     {
         if (in_array($name, ['q', 'status'], true)) {
@@ -40,6 +42,35 @@ class ProfilPengasuhIndex extends Component
     {
         $this->reset('q', 'status');
         $this->resetPage();
+    }
+
+    public function konfirmasiHapus(int $penggunaId): void
+    {
+        $this->hapusId = ProfilPengasuh::whereKey($penggunaId)->value('pengguna_id');
+    }
+
+    public function batalHapus(): void
+    {
+        $this->hapusId = null;
+    }
+
+    public function hapus(): void
+    {
+        abort_unless(auth()->user()?->can('kelola akun'), 403);
+
+        $profil = $this->hapusId ? ProfilPengasuh::find($this->hapusId) : null;
+        $this->batalHapus();
+
+        if (! $profil) {
+            session()->flash('sukses', 'Profil pengasuh sudah tidak ada.');
+
+            return;
+        }
+
+        $nama = $profil->nama_lengkap;
+        $profil->delete();
+
+        session()->flash('sukses', "Profil pengasuh {$nama} berhasil dihapus.");
     }
 
     public function render(): View
@@ -72,6 +103,7 @@ class ProfilPengasuhIndex extends Component
             'total' => $total,
             'totalAktif' => $totalAktif,
             'statusAktif' => $statusValid,
+            'hapusProfil' => $this->hapusId ? ProfilPengasuh::with('pengguna:id,email')->find($this->hapusId) : null,
         ]);
     }
 }

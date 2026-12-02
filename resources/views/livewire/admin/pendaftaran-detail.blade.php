@@ -249,7 +249,7 @@
             <form wire:submit="setujui" class="grid gap-4">
                 <div class="grid gap-1.5 sm:max-w-md">
                     <label for="kelompok_usia_id" class="text-sm font-semibold">Kelompok usia</label>
-                    <select id="kelompok_usia_id" wire:model="kelompok_usia_id"
+                    <select id="kelompok_usia_id" wire:model.live="kelompok_usia_id"
                         aria-describedby="kelompok_usia_id-hint @error('kelompok_usia_id') kelompok_usia_id-error @enderror"
                         @error('kelompok_usia_id') aria-invalid="true" @enderror
                         class="{{ $input }} @error('kelompok_usia_id') border-[#C2371A] bg-[#FFF1EC] @enderror">
@@ -266,6 +266,9 @@
                         <span id="kelompok_usia_id-error" class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span>
                     @enderror
                 </div>
+
+                {{-- PBI-14/15/06: pengasuh, kegiatan, dan menu yang akan didapat anak di kelompok terpilih --}}
+                <x-ringkasan-kelompok :kelompok-id="$kelompok_usia_id" />
 
                 <div class="flex flex-wrap gap-3">
                     <button type="submit" wire:loading.attr="disabled" wire:target="setujui"

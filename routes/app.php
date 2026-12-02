@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\AnakDetail as AnakDetailAdmin;
 use App\Livewire\Admin\AnakIndex as AnakIndexAdmin;
+use App\Livewire\Admin\AnakUbah as AnakUbahAdmin;
 use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
@@ -93,6 +94,7 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('pendaftaran/{pendaftaran}', PendaftaranDetailAdmin::class)->whereNumber('pendaftaran')->name('pendaftaran.detail');
             Route::get('anak', AnakIndexAdmin::class)->name('anak.index');
             Route::get('anak/{anak}', AnakDetailAdmin::class)->whereNumber('anak')->name('anak.detail');
+            Route::get('anak/{anak}/ubah', AnakUbahAdmin::class)->whereNumber('anak')->name('anak.ubah');
         });
 
     Route::middleware('permission:kelola tagihan')

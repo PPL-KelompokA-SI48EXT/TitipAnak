@@ -31,6 +31,7 @@ return [
                 'children' => [
                     ['label' => 'Daftar Akun', 'route' => 'admin.akun.index'],
                     ['label' => 'Buat Akun', 'route' => 'admin.akun.buat'],
+                    ['label' => 'Daftar Profil Pengasuh', 'route' => 'admin.profil-pengasuh.index'],
                     ['label' => 'Tambah Profil Pengasuh', 'route' => 'admin.profil-pengasuh.buat'],
                 ],
             ],

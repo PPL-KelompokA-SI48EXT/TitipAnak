@@ -36,5 +36,27 @@
             <x-footer />
         </div>
     </div>
+
+    @if (config('titipanak.idle_timeout_minutes') > 0)
+        <form id="idle-logout-form" method="POST" action="{{ route('logout') }}" class="hidden">
+            @csrf
+        </form>
+        <script>
+            (() => {
+                const batasMs = {{ (int) config('titipanak.idle_timeout_minutes') * 60 * 1000 }};
+                let timer;
+                const reset = () => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => {
+                        document.getElementById('idle-logout-form')?.submit();
+                    }, batasMs);
+                };
+                ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach((ev) => {
+                    window.addEventListener(ev, reset, { passive: true });
+                });
+                reset();
+            })();
+        </script>
+    @endif
 </body>
 </html>

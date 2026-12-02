@@ -27,6 +27,11 @@ class User extends Authenticatable
         return $this->hasOne(ProfilOrangTua::class, 'pengguna_id');
     }
 
+    public function profilPengasuh(): HasOne
+    {
+        return $this->hasOne(ProfilPengasuh::class, 'pengguna_id');
+    }
+
     /**
      * Get the attributes that should be cast.
      *

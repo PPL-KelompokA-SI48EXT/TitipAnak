@@ -1,5 +1,8 @@
 <?php
 
+use App\Livewire\Admin\AkunBuat;
+use App\Livewire\Admin\AkunIndex;
+use App\Livewire\Admin\AkunUbah;
 use App\Http\Controllers\FotoKabarAnakController;
 use App\Livewire\Admin\AnakDetail as AnakDetailAdmin;
 use App\Livewire\Admin\AnakIndex as AnakIndexAdmin;
@@ -23,6 +26,13 @@ use App\Livewire\Admin\PaketLayananCreate;
 use App\Livewire\Admin\PaketLayananIndex;
 use App\Livewire\Admin\PendaftaranDetail as PendaftaranDetailAdmin;
 use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
+use App\Livewire\Admin\ProfilPengasuhBuat;
+use App\Livewire\Admin\ProfilPengasuhIndex;
+use App\Livewire\Admin\ProfilPengasuhUbah;
+use App\Livewire\Admin\RekapKehadiran;
+use App\Livewire\Admin\TagihanIndex;
+use App\Livewire\Dashboard;
+use App\Livewire\OrangTua\AkunSaya;
 use App\Livewire\Admin\PengumumanBuat;
 use App\Livewire\Admin\PengumumanIndex;
 use App\Livewire\Admin\PengumumanUbah;
@@ -48,6 +58,8 @@ use App\Livewire\OrangTua\PendaftaranIndex;
 use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
 use App\Livewire\OrangTua\PenjemputIndex;
 use App\Livewire\OrangTua\TagihanIndex as TagihanIndexOrangTua;
+use App\Livewire\Pengasuh\CatatanKesehatanDetail as CatatanKesehatanDetailPengasuh;
+use App\Livewire\Pengasuh\CatatanKesehatanIndex as CatatanKesehatanIndexPengasuh;
 use App\Livewire\Pengasuh\IzinPenjemputanIndex as IzinPenjemputanIndexPengasuh;
 use App\Livewire\Pengasuh\JadwalKegiatanHarian;
 use App\Livewire\Pengasuh\JadwalSaya;
@@ -64,6 +76,18 @@ use Illuminate\Support\Facades\Route;
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
+
+    Route::middleware('permission:kelola akun')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('akun', AkunIndex::class)->name('akun.index');
+            Route::get('akun/buat', AkunBuat::class)->name('akun.buat');
+            Route::get('akun/{user}/ubah', AkunUbah::class)->whereNumber('user')->name('akun.ubah');
+            Route::get('pengasuh/profil', ProfilPengasuhIndex::class)->name('profil-pengasuh.index');
+            Route::get('pengasuh/profil/buat', ProfilPengasuhBuat::class)->name('profil-pengasuh.buat');
+            Route::get('pengasuh/profil/{profilPengasuh}/ubah', ProfilPengasuhUbah::class)->whereNumber('profilPengasuh')->name('profil-pengasuh.ubah');
+        });
 
     Route::middleware('permission:kelola jadwal')
         ->prefix('admin')
@@ -134,6 +158,13 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->group(function () {
             Route::get('penjemput', PenjemputIndexPengasuh::class)->name('penjemput.index');
             Route::get('izin-penjemputan', IzinPenjemputanIndexPengasuh::class)->name('izin-penjemputan.index');
+        });
+
+    Route::middleware('role:orang_tua')
+        ->prefix('orang-tua')
+        ->name('orang-tua.')
+        ->group(function () {
+            Route::get('akun', AkunSaya::class)->name('akun');
         });
 
     Route::middleware('permission:kelola pendaftaran sendiri')
@@ -208,6 +239,16 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('jadwal-kegiatan', JadwalKegiatanHarian::class)->name('jadwal-kegiatan');
             Route::get('kirim-kabar-anak', KirimKabarAnak::class)->name('kirim-kabar-anak');
             Route::get('menu-makan-hari-ini', MenuMakanHariIni::class)->name('menu-makan-hari-ini');
+        });
+
+    Route::middleware('permission:lihat catatan kesehatan')
+        ->prefix('pengasuh')
+        ->name('pengasuh.')
+        ->group(function () {
+            Route::get('catatan-kesehatan', CatatanKesehatanIndexPengasuh::class)->name('catatan-kesehatan.index');
+            Route::get('anak/{anak}/catatan-kesehatan', CatatanKesehatanDetailPengasuh::class)
+                ->whereNumber('anak')
+                ->name('catatan-kesehatan.detail');
         });
 
     Route::middleware('permission:presensi anak')

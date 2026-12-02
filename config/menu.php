@@ -26,7 +26,15 @@ return [
     [
         'group' => 'Admin',
         'items' => [
-            ['label' => 'Akun Pengguna', 'icon' => '👥', 'route' => null, 'permission' => 'kelola akun'],
+            [
+                'label' => 'Akun Pengguna', 'icon' => '👥', 'permission' => 'kelola akun',
+                'children' => [
+                    ['label' => 'Daftar Akun', 'route' => 'admin.akun.index'],
+                    ['label' => 'Buat Akun', 'route' => 'admin.akun.buat'],
+                    ['label' => 'Daftar Profil Pengasuh', 'route' => 'admin.profil-pengasuh.index'],
+                    ['label' => 'Tambah Profil Pengasuh', 'route' => 'admin.profil-pengasuh.buat'],
+                ],
+            ],
             ['label' => 'Paket Layanan', 'icon' => '📦', 'route' => 'admin.paket-layanan.index', 'permission' => 'kelola master data'],
             ['label' => 'Pendaftaran', 'icon' => '📝', 'route' => 'admin.pendaftaran.index', 'permission' => 'verifikasi pendaftaran'],
             ['label' => 'Data Anak', 'icon' => '🧒', 'route' => 'admin.anak.index', 'permission' => 'verifikasi pendaftaran'],
@@ -84,6 +92,7 @@ return [
         'group' => 'Pengasuh',
         'items' => [
             ['label' => 'Jadwal Saya', 'icon' => '🗓️', 'route' => 'pengasuh.jadwal-saya', 'permission' => 'lihat jadwal sendiri'],
+            ['label' => 'Catatan Kesehatan', 'icon' => '📋', 'route' => 'pengasuh.catatan-kesehatan.index', 'permission' => 'lihat catatan kesehatan'],
             ['label' => 'Kirim Kabar Anak', 'icon' => '💬', 'route' => 'pengasuh.kirim-kabar-anak', 'permission' => 'lihat jadwal sendiri'],
             ['label' => 'Jadwal Kegiatan', 'icon' => '🧸', 'route' => 'pengasuh.jadwal-kegiatan', 'permission' => 'lihat jadwal sendiri'],
             ['label' => 'Menu Makan Hari Ini', 'icon' => '🍱', 'route' => 'pengasuh.menu-makan-hari-ini', 'permission' => 'lihat jadwal sendiri'],
@@ -121,6 +130,7 @@ return [
             ],
 
             ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'orang-tua.pengumuman.index', 'permission' => 'lihat pengumuman orang tua'],
+            ['label' => 'Akun Saya', 'icon' => '👤', 'route' => 'orang-tua.akun', 'permission' => 'kelola pendaftaran sendiri'],
         ],
     ],
 ];

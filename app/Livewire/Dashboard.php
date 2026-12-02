@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Anak;
 use App\Models\JadwalKegiatan;
 use App\Models\JadwalShift;
+use App\Models\KabarAnak;
 use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
 use App\Models\LampiranLaporan;
@@ -27,6 +28,16 @@ use Livewire\Component;
 #[Title('Dashboard')]
 class Dashboard extends Component
 {
+    public function bukaKabar(int $id): void
+    {
+        $user = auth()->user();
+        abort_unless($user?->can('lihat jadwal anak'), 403);
+
+        $kabar = KabarAnak::query()->untukOrangTua($user)->findOrFail($id);
+        $kabar->tandaiDibaca();
+        $this->redirectRoute('orang-tua.kabar-hari-ini', ['pembaruan' => $id]);
+    }
+
     public function render(): View
     {
         $user = auth()->user();
@@ -161,10 +172,22 @@ class Dashboard extends Component
             ->get(['id', 'jumlah', 'jatuh_tempo']);
 
         $bolehLaporan = $user->can('lihat laporan anak');
+        $kabarHariIni = collect();
+        $insidenBaru = null;
+        if ($user->can('lihat jadwal anak')) {
+            $kabar = KabarAnak::query()->untukOrangTua($user);
+            $insidenBaru = (clone $kabar)->whereNotNull('laporan_insiden_id')->whereNull('dibaca_pada')
+                ->with('anak:id,nama_lengkap')->latest('id')->first();
+            $kabarHariIni = $kabar->whereIn('anak_id', $anak->modelKeys())->padaTanggal($hariIni)
+                ->with('pengasuh:id,nama')->orderByDesc('waktu_kejadian')->orderByDesc('id')
+                ->get()->unique('anak_id')->keyBy('anak_id');
+        }
 
         return [
+            'insidenBaru' => $insidenBaru,
             'anak' => $anak->map(fn (Anak $a) => [
                 'anak' => $a,
+                'kabar' => $kabarHariIni->get($a->id),
                 'kehadiran' => $kehadiran->get($a->id),
                 'status' => $this->statusKehadiran($kehadiran->get($a->id)),
             ]),

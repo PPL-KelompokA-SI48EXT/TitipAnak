@@ -28,7 +28,7 @@
         </header>
         @forelse ($data['daftarAnak'] as $d)
             @php $a = $d['anak']; $h = $d['kehadiran']; @endphp
-            <div class="flex flex-wrap items-center gap-3 border-t border-ink px-4 py-3 first:border-t-0" wire:key="anak-{{ $a->id }}">
+            <div id="anak-{{ $a->id }}" class="flex scroll-mt-20 flex-wrap items-center gap-3 border-t border-ink px-4 py-3 first:border-t-0" wire:key="anak-{{ $a->id }}">
                 <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper font-bold" aria-hidden="true">{{ mb_strtoupper(mb_substr($a->nama_lengkap, 0, 1)) }}</span>
                 <div class="min-w-0 flex-1">
                     <div class="font-bold">{{ $a->nama_lengkap }}</div>
@@ -39,6 +39,12 @@
                     </div>
                 </div>
                 <span class="rounded-full border border-ink px-3 py-1 text-xs font-semibold {{ $statusInfo[$d['status']][1] }}">{{ $statusInfo[$d['status']][0] }}</span>
+                @if ($d['status'] === 'hadir')
+                    <a href="{{ route('pengasuh.kirim-kabar-anak', ['anak' => $a->id, 'dari' => 'dashboard']) }}" class="inline-flex min-h-11 items-center rounded-ta border border-ink bg-yellow px-3 text-sm font-semibold">Kirim kabar</a>
+                @endif
+                @if (session('kabarAnakId') === $a->id)
+                    <p role="status" class="w-full rounded-ta bg-mint px-3 py-2 text-sm font-semibold">{{ session('sukses') }}</p>
+                @endif
             </div>
         @empty
             <p class="px-4 py-8 text-center text-sm text-muted">Belum ada anak yang menjadi tanggung jawab Anda hari ini.</p>

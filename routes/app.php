@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FotoKabarAnakController;
 use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
@@ -27,6 +28,7 @@ use App\Livewire\OrangTua\PenjemputIndex;
 use App\Livewire\OrangTua\TagihanIndex as TagihanIndexOrangTua;
 use App\Livewire\Pengasuh\JadwalKegiatanHarian;
 use App\Livewire\Pengasuh\JadwalSaya;
+use App\Livewire\Pengasuh\KirimKabarAnak;
 use App\Livewire\Pengasuh\IzinPenjemputanIndex as IzinPenjemputanIndexPengasuh;
 use App\Livewire\Pengasuh\PenjemputIndex as PenjemputIndexPengasuh;
 use App\Livewire\Pengasuh\Presensi;
@@ -131,7 +133,8 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->prefix('orang-tua')
         ->name('orang-tua.')
         ->group(function () {
-            Route::get('kabar-hari-ini', KabarHariIni::class)->name('kabar-hari-ini');
+            Route::get('kabar-hari-ini/{pembaruan?}', KabarHariIni::class)->whereNumber('pembaruan')->name('kabar-hari-ini');
+            Route::get('kabar-anak/{kabar}/foto', FotoKabarAnakController::class)->whereNumber('kabar')->name('kabar-anak.foto');
             Route::get('jadwal-anak', JadwalAnak::class)->name('jadwal-anak');
         });
 
@@ -141,6 +144,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->group(function () {
             Route::get('jadwal-saya', JadwalSaya::class)->name('jadwal-saya');
             Route::get('jadwal-kegiatan', JadwalKegiatanHarian::class)->name('jadwal-kegiatan');
+            Route::get('kirim-kabar-anak', KirimKabarAnak::class)->name('kirim-kabar-anak');
         });
 
     Route::middleware('permission:presensi anak')

@@ -1,7 +1,4 @@
 @php
-    $jam = fn ($x) => substr($x->jam_mulai, 0, 5).' – '.substr($x->jam_selesai, 0, 5);
-    $warnaJenis = ['makan' => 'bg-yellow', 'bermain' => 'bg-blue', 'belajar' => 'bg-lavender', 'tidur' => 'bg-mint', 'lainnya' => 'bg-cream'];
-    $ikonJenis = ['makan' => '🍽️', 'bermain' => '🧩', 'belajar' => '📚', 'tidur' => '😴', 'lainnya' => '⭐'];
     $statusInfo = [
         'belum' => ['Belum datang', 'bg-yellow'],
         'hadir' => ['Sedang di daycare', 'bg-mint'],
@@ -10,12 +7,30 @@
 @endphp
 
 <div class="grid gap-6" wire:poll.60s>
-    <div>
+    <header>
         <h1 class="text-4xl font-bold leading-tight">Kabar Hari Ini</h1>
-        <p class="text-muted">
-            Kabar terbaru anak Anda · {{ $hariList[$hariIni->dayOfWeekIso] }}, {{ $hariIni->day }}/{{ $hariIni->month }}/{{ $hariIni->year }}
-        </p>
-    </div>
+        <p class="text-muted">{{ $hariList[$hariIni->dayOfWeekIso] }}, {{ $hariIni->day }}/{{ $hariIni->month }}/{{ $hariIni->year }}</p>
+    </header>
+
+    @if ($detailKabar)
+        <section class="grid gap-3" aria-labelledby="judul-detail-kabar">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="judul-detail-kabar" class="text-xl font-bold">Kabar {{ $detailKabar->anak->nama_lengkap }} dari Pengasuh</h2>
+                <a href="{{ route('orang-tua.kabar-hari-ini') }}" class="text-sm font-semibold underline">Tutup detail</a>
+            </div>
+            <x-kabar-anak :kabar="$riwayatInsiden->last() ?? $detailKabar" />
+            @if ($riwayatInsiden->count() > 1)
+                <details class="rounded-ta border border-ink bg-paper p-3" wire:ignore.self wire:key="riwayat-insiden-{{ $detailKabar->laporan_insiden_id }}">
+                    <summary class="cursor-pointer text-sm font-semibold">Lihat riwayat insiden</summary>
+                    <ol class="mt-3 grid gap-2">
+                        @foreach ($riwayatInsiden->slice(0, -1) as $sebelumnya)
+                            <li wire:key="riwayat-kabar-{{ $sebelumnya->id }}"><x-kabar-anak :kabar="$sebelumnya" /></li>
+                        @endforeach
+                    </ol>
+                </details>
+            @endif
+        </section>
+    @endif
 
     @forelse ($kabar as $k)
         @php
@@ -23,116 +38,81 @@
             $h = $k['kehadiran'];
             $status = $k['status'];
         @endphp
-
         <section wire:key="kabar-{{ $a->id }}" class="overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper" aria-labelledby="kabar-judul-{{ $a->id }}">
             <header class="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-ink px-4 py-3 {{ $statusInfo[$status][1] }}">
-                <div class="flex items-center gap-3">
-                    <span class="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-lg font-bold" aria-hidden="true">{{ mb_strtoupper(mb_substr($a->nama_lengkap, 0, 1)) }}</span>
-                    <div>
-                        <h2 id="kabar-judul-{{ $a->id }}" class="text-lg font-bold leading-tight">Kabar {{ $a->nama_lengkap }} hari ini</h2>
-                        @if ($a->kelompokUsia)
-                            <div class="text-xs">Kelompok {{ $a->kelompokUsia->nama }}</div>
-                        @endif
-                    </div>
+                <div>
+                    <h2 id="kabar-judul-{{ $a->id }}" class="text-lg font-bold">Kabar {{ $a->nama_lengkap }} hari ini</h2>
+                    @if ($a->kelompokUsia)
+                        <p class="text-xs">Kelompok {{ $a->kelompokUsia->nama }}</p>
+                    @endif
                 </div>
                 <span class="rounded-full border border-ink bg-paper px-3 py-1 text-xs font-semibold">{{ $statusInfo[$status][0] }}</span>
             </header>
 
-            <ol class="grid gap-3 p-4">
-                {{-- 1. Tiba di daycare --}}
-                @if ($h)
-                    <li class="flex items-center gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-3 py-2.5">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-lg" aria-hidden="true"><x-ikon e="🏠" /></span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold">Tiba di daycare</div>
-                            <div class="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                                @if ($h->kondisi_check_in)
-                                    <x-ikon :e="$ikonKondisi[$h->kondisi_check_in] ?? '🙂'" /> {{ $h->kondisi_check_in }}
-                                @else
-                                    Kondisi belum dicatat
+            <div class="grid gap-3 p-4">
+                <h3 class="text-sm font-bold">Linimasa hari ini</h3>
+                <ol class="grid gap-2">
+                    @forelse ($k['linimasa'] as $kejadian)
+                        @if ($kejadian['jenis'] === 'kabar')
+                            <li wire:key="kabar-pengasuh-{{ $kejadian['kabar']->id }}">
+                                <x-kabar-anak :kabar="$kejadian['kabar']" />
+                                @if ($kejadian['kabar']->laporan_insiden_id)
+                                    <button type="button" wire:click="bukaKabar({{ $kejadian['kabar']->id }})" class="min-h-11 px-3 text-sm font-semibold underline">Buka detail insiden</button>
                                 @endif
-                            </div>
-                        </div>
-                        <span class="rounded-full border border-ink bg-paper px-3 py-1 text-sm font-semibold">{{ $h->check_in_pada->format('H:i') }}</span>
-                    </li>
-                @else
-                    <li class="flex items-center gap-3 rounded-ta border-[1.5px] border-dashed border-ink px-3 py-2.5">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-cream text-lg" aria-hidden="true"><x-ikon e="⏳" /></span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold">Belum tiba</div>
-                            <div class="text-sm text-muted">Kabar akan muncul di sini begitu pengasuh mencatat kedatangan {{ $a->nama_lengkap }}.</div>
-                        </div>
-                    </li>
-                @endif
-
-                {{-- 2. Kegiatan (hanya selama anak ada di daycare) --}}
-                @if ($status === 'hadir')
-                    @if ($k['berlangsung'])
-                        @php($g = $k['berlangsung'])
-                        <li class="flex items-center gap-3 rounded-ta border-[1.5px] border-ink px-3 py-2.5 {{ $warnaJenis[$g->jenis_kegiatan] ?? 'bg-cream' }}" aria-current="true">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-lg" aria-hidden="true"><x-ikon :e="$ikonJenis[$g->jenis_kegiatan] ?? '⭐'" /></span>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold">{{ $g->nama_kegiatan }}</span>
-                                    <span class="rounded-full border border-ink bg-ink px-2.5 py-0.5 text-xs font-semibold text-paper">Sedang berlangsung</span>
+                            </li>
+                        @else
+                            @php($pulang = $kejadian['jenis'] === 'pulang')
+                            <li wire:key="presensi-{{ $a->id }}-{{ $kejadian['jenis'] }}" class="flex items-center justify-between gap-3 rounded-ta border border-ink px-3 py-2.5 {{ $pulang ? 'bg-blue' : 'bg-mint' }}">
+                                <div>
+                                    <p class="font-bold">{{ $pulang ? 'Dijemput' : 'Tiba di daycare' }}</p>
+                                    <p class="text-sm">
+                                        @if ($pulang)
+                                            {{ $h->nama_penjemput ? 'Oleh '.$h->nama_penjemput : 'Penjemput tercatat' }}
+                                        @elseif ($h->kondisi_check_in)
+                                            <x-ikon :e="$ikonKondisi[$h->kondisi_check_in] ?? '🙂'" /> {{ $h->kondisi_check_in }}
+                                        @else
+                                            Kondisi belum dicatat
+                                        @endif
+                                    </p>
                                 </div>
-                                @if ($g->catatan)<div class="text-sm">{{ $g->catatan }}</div>@endif
-                            </div>
-                            <span class="whitespace-nowrap rounded-full border border-ink bg-paper px-3 py-1 text-sm font-semibold">{{ $jam($g) }}</span>
-                        </li>
-                    @endif
-
-                    @if ($k['berikutnya'])
-                        @php($g = $k['berikutnya'])
-                        <li class="flex items-center gap-3 rounded-ta border-[1.5px] border-ink bg-paper px-3 py-2.5">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-cream text-lg" aria-hidden="true"><x-ikon :e="$ikonJenis[$g->jenis_kegiatan] ?? '⭐'" /></span>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold">{{ $g->nama_kegiatan }}</span>
-                                    <span class="rounded-full border border-ink px-2.5 py-0.5 text-xs font-semibold">Berikutnya</span>
-                                </div>
-                                @if ($g->catatan)<div class="text-sm text-muted">{{ $g->catatan }}</div>@endif
-                            </div>
-                            <span class="whitespace-nowrap rounded-full border border-ink bg-paper px-3 py-1 text-sm font-semibold">{{ $jam($g) }}</span>
-                        </li>
-                    @endif
-
-                    @if (! $k['berlangsung'] && ! $k['berikutnya'])
+                                <time datetime="{{ $kejadian['waktu']->toIso8601String() }}" class="rounded-full border border-ink bg-paper px-3 py-1 text-sm font-semibold">{{ $kejadian['waktu']->format('H:i') }}</time>
+                            </li>
+                        @endif
+                    @empty
                         <li class="rounded-ta border border-dashed border-ink px-3 py-2.5 text-sm text-muted">
-                            {{ $k['adaJadwal'] ? 'Semua kegiatan hari ini sudah selesai.' : 'Belum ada jadwal kegiatan untuk kelompok ini hari ini.' }}
+                            {{ $h ? 'Kabar Pengasuh tampil di bagian detail.' : 'Belum tiba' }}
                         </li>
-                    @endif
-                @endif
+                    @endforelse
+                </ol>
+                @if ($status === 'hadir')<p class="text-sm text-muted">Belum dijemput</p>@endif
+            </div>
 
-                {{-- 3. Dijemput --}}
-                @if ($status === 'pulang')
-                    <li class="flex items-center gap-3 rounded-ta border-[1.5px] border-ink bg-blue px-3 py-2.5">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-lg" aria-hidden="true"><x-ikon e="🚪" /></span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold">Dijemput</div>
-                            <div class="text-sm">{{ $h->nama_penjemput ? 'Oleh '.$h->nama_penjemput : 'Penjemput tercatat' }}</div>
-                        </div>
-                        <span class="rounded-full border border-ink bg-paper px-3 py-1 text-sm font-semibold">{{ $h->check_out_pada->format('H:i') }}</span>
-                    </li>
-                @elseif ($status === 'hadir')
-                    <li class="flex items-center gap-3 rounded-ta border-[1.5px] border-dashed border-ink px-3 py-2.5">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-cream text-lg" aria-hidden="true"><x-ikon e="🚪" /></span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold">Belum dijemput</div>
-                            <div class="text-sm text-muted">Jam pulang dan nama penjemput akan tercatat saat anak diserahkan.</div>
-                        </div>
-                    </li>
-                @endif
-            </ol>
+            @if ($status === 'hadir')
+                <section class="grid gap-2 border-t border-ink p-4" aria-label="Rencana kegiatan hari ini">
+                    <h3 class="text-sm font-bold">Rencana kegiatan hari ini</h3>
+                    @foreach (['berlangsung' => 'Sedang berlangsung menurut jadwal', 'berikutnya' => 'Berikutnya'] as $jenis => $label)
+                        @if ($g = $k[$jenis])
+                            <div class="flex flex-wrap items-center justify-between gap-2 rounded-ta border border-ink bg-cream px-3 py-2.5 text-sm">
+                                <div>
+                                    <p class="font-semibold">{{ $g->nama_kegiatan }}</p>
+                                    <p class="text-xs text-muted">{{ $label }}</p>
+                                    @if ($g->catatan)<p class="mt-1">{{ $g->catatan }}</p>@endif
+                                </div>
+                                <span class="whitespace-nowrap">{{ substr($g->jam_mulai, 0, 5) }} – {{ substr($g->jam_selesai, 0, 5) }}</span>
+                            </div>
+                        @endif
+                    @endforeach
+                    @if (! $k['berlangsung'] && ! $k['berikutnya'])
+                        <p class="text-sm text-muted">{{ $k['adaJadwal'] ? 'Semua kegiatan hari ini sudah selesai.' : 'Belum ada jadwal kegiatan untuk kelompok ini hari ini.' }}</p>
+                    @endif
+                </section>
+            @endif
 
             <footer class="border-t border-ink bg-cream px-4 py-2.5 text-sm">
                 <a href="{{ route('orang-tua.jadwal-anak') }}" class="font-semibold underline">Lihat jadwal lengkap dan pengasuh →</a>
             </footer>
         </section>
     @empty
-        <div class="rounded-ta border-[1.5px] border-ink bg-cream px-4 py-12 text-center">
-            <div class="text-xl font-bold">Belum ada anak yang aktif</div>
-            <p class="mt-1 text-sm text-muted">Kabar anak akan muncul di sini setelah pendaftaran anak Anda disetujui.</p>
-        </div>
+        <p class="rounded-ta border-[1.5px] border-ink bg-cream p-5">Belum ada anak yang aktif. Kabar akan muncul setelah pendaftaran anak disetujui.</p>
     @endforelse
 </div>

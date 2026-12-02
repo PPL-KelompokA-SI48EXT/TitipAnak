@@ -12,7 +12,7 @@
         <p class="text-muted">Catat kedatangan dan kepulangan anak di kelompok yang Anda pegang hari ini · {{ $hariIni->day }}/{{ $hariIni->month }}/{{ $hariIni->year }}</p>
     </div>
 
-    @if (session('sukses'))
+    @if (session('sukses') && ! session('kabarAnakId'))
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
             <span aria-hidden="true"><x-ikon e="✅" /></span>
             <span><b>Berhasil.</b> {{ session('sukses') }}</span>
@@ -72,7 +72,7 @@
                     $inisial = mb_strtoupper(mb_substr($a->nama_lengkap, 0, 1));
                     $ikon = ['belum' => '🕗', 'hadir' => '🧒', 'pulang' => '🏠'];
                 @endphp
-                <article wire:key="anak-{{ $a->id }}" class="overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper">
+                <article id="anak-{{ $a->id }}" wire:key="anak-{{ $a->id }}" class="scroll-mt-20 overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper">
                     <header class="flex items-start gap-3 border-b-[1.5px] border-ink px-4 py-3 {{ $warna[$a->status_hari_ini] }}">
                         <span class="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-lg font-bold" aria-hidden="true">{{ $inisial }}</span>
                         <div class="min-w-0 flex-1">
@@ -98,13 +98,17 @@
                     </dl>
 
                     @if ($a->status_hari_ini !== 'pulang')
-                        <footer class="border-t-[1.5px] border-ink bg-cream/60 px-4 py-2.5">
+                        <footer class="grid gap-2 border-t-[1.5px] border-ink bg-cream/60 px-4 py-2.5">
                             @if ($a->status_hari_ini === 'belum')
                                 <button type="button" wire:click="mulaiCheckIn({{ $a->id }})" aria-label="Check-in {{ $a->nama_lengkap }}" class="inline-flex w-full items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"><x-ikon e="✅" /> Check-in</button>
                             @else
+                                <a href="{{ route('pengasuh.kirim-kabar-anak', ['anak' => $a->id, 'dari' => 'presensi']) }}" class="inline-flex min-h-11 items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 text-sm font-semibold">Kirim kabar</a>
                                 <button type="button" wire:click="mulaiCheckOut({{ $p->id }})" aria-label="Check-out {{ $a->nama_lengkap }}" class="inline-flex w-full items-center justify-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5 hover:bg-cream"><x-ikon e="🚪" /> Check-out</button>
                             @endif
                         </footer>
+                    @endif
+                    @if (session('kabarAnakId') === $a->id)
+                        <p role="status" class="bg-mint px-4 py-2 text-sm font-semibold">{{ session('sukses') }}</p>
                     @endif
                 </article>
             @endforeach

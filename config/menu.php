@@ -84,6 +84,7 @@ return [
         'group' => 'Pengasuh',
         'items' => [
             ['label' => 'Jadwal Saya', 'icon' => '🗓️', 'route' => 'pengasuh.jadwal-saya', 'permission' => 'lihat jadwal sendiri'],
+            ['label' => 'Catatan Kesehatan', 'icon' => '📋', 'route' => 'pengasuh.catatan-kesehatan.index', 'permission' => 'lihat catatan kesehatan'],
             ['label' => 'Jadwal Kegiatan', 'icon' => '🧸', 'route' => 'pengasuh.jadwal-kegiatan', 'permission' => 'lihat jadwal sendiri'],
             ['label' => 'Menu Makan Hari Ini', 'icon' => '🍱', 'route' => 'pengasuh.menu-makan-hari-ini', 'permission' => 'lihat jadwal sendiri'],
             ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'pengasuh.pengumuman.index', 'permission' => 'lihat pengumuman pengasuh'],

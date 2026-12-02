@@ -46,6 +46,8 @@ use App\Livewire\OrangTua\PendaftaranIndex;
 use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
 use App\Livewire\OrangTua\PenjemputIndex;
 use App\Livewire\OrangTua\TagihanIndex as TagihanIndexOrangTua;
+use App\Livewire\Pengasuh\CatatanKesehatanDetail as CatatanKesehatanDetailPengasuh;
+use App\Livewire\Pengasuh\CatatanKesehatanIndex as CatatanKesehatanIndexPengasuh;
 use App\Livewire\Pengasuh\IzinPenjemputanIndex as IzinPenjemputanIndexPengasuh;
 use App\Livewire\Pengasuh\JadwalKegiatanHarian;
 use App\Livewire\Pengasuh\JadwalSaya;
@@ -201,6 +203,16 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('jadwal-saya', JadwalSaya::class)->name('jadwal-saya');
             Route::get('jadwal-kegiatan', JadwalKegiatanHarian::class)->name('jadwal-kegiatan');
             Route::get('menu-makan-hari-ini', MenuMakanHariIni::class)->name('menu-makan-hari-ini');
+        });
+
+    Route::middleware('permission:lihat catatan kesehatan')
+        ->prefix('pengasuh')
+        ->name('pengasuh.')
+        ->group(function () {
+            Route::get('catatan-kesehatan', CatatanKesehatanIndexPengasuh::class)->name('catatan-kesehatan.index');
+            Route::get('anak/{anak}/catatan-kesehatan', CatatanKesehatanDetailPengasuh::class)
+                ->whereNumber('anak')
+                ->name('catatan-kesehatan.detail');
         });
 
     Route::middleware('permission:presensi anak')

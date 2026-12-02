@@ -24,6 +24,7 @@ use App\Livewire\Admin\KelompokUsiaUbah;
 use App\Livewire\Admin\MenuMakanBuat;
 use App\Livewire\Admin\MenuMakanIndex;
 use App\Livewire\Admin\MenuMakanUbah;
+use App\Livewire\Pengasuh\MenuMakanHariIni;
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -93,10 +94,13 @@ Route::middleware(['web', 'auth'])->group(function () {
         });
 
     Route::middleware('permission:lihat jadwal sendiri')
-        ->prefix('pengasuh')
-        ->name('pengasuh.')
-        ->group(function () {
-            Route::get('jadwal-saya', JadwalSaya::class)->name('jadwal-saya');
+    ->prefix('pengasuh')
+    ->name('pengasuh.')
+    ->group(function () {
+        Route::get('jadwal-saya', JadwalSaya::class)->name('jadwal-saya');
+
+        Route::get('menu-makan-hari-ini', MenuMakanHariIni::class)
+            ->name('menu-makan-hari-ini');
         });
     Route::middleware('permission:kelola master data')
     ->prefix('admin')

@@ -19,6 +19,13 @@
         </div>
     @endif
 
+    @if (session('galat'))
+        <div role="alert" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-coral px-4 py-3 text-sm">
+            <x-ikon e="⚠️" />
+            <span><b>Perhatian.</b> {{ session('galat') }}</span>
+        </div>
+    @endif
+
     @if ($pendaftaranTanpaAnak->isNotEmpty())
         <div role="note" class="flex flex-wrap items-center justify-between gap-3 rounded-ta border-[1.5px] border-ink bg-blue px-4 py-3 text-sm">
             <div class="flex items-start gap-3">

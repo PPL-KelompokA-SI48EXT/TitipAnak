@@ -30,6 +30,7 @@ use App\Livewire\Dashboard;
 use App\Livewire\OrangTua\AnakBuat;
 use App\Livewire\OrangTua\AnakDetail;
 use App\Livewire\OrangTua\AnakIndex;
+use App\Livewire\OrangTua\CatatanKesehatanBuat;
 use App\Livewire\OrangTua\IzinPenjemputanIndex as IzinPenjemputanIndexOrangTua;
 use App\Livewire\OrangTua\JadwalAnak;
 use App\Livewire\OrangTua\KabarHariIni;
@@ -145,6 +146,9 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('anak/{anak}', AnakDetail::class)
                 ->whereNumber('anak')
                 ->name('anak.detail');
+            Route::get('anak/{anak}/catatan-kesehatan/buat', CatatanKesehatanBuat::class)
+                ->whereNumber('anak')
+                ->name('catatan-kesehatan.buat');
             Route::get('pendaftaran/{pendaftaran}/anak/buat', AnakBuat::class)
                 ->whereNumber('pendaftaran')
                 ->name('anak.buat');

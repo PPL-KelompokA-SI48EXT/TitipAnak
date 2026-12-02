@@ -15,6 +15,7 @@ use App\Livewire\Admin\PaketLayananCreate;
 use App\Livewire\Admin\PaketLayananIndex;
 use App\Livewire\Admin\PendaftaranDetail as PendaftaranDetailAdmin;
 use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
+use App\Livewire\Admin\ProfilPengasuhBuat;
 use App\Livewire\Admin\RekapKehadiran;
 use App\Livewire\Admin\TagihanIndex;
 use App\Livewire\Dashboard;
@@ -53,6 +54,7 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('akun', AkunIndex::class)->name('akun.index');
             Route::get('akun/buat', AkunBuat::class)->name('akun.buat');
             Route::get('akun/{user}/ubah', AkunUbah::class)->whereNumber('user')->name('akun.ubah');
+            Route::get('pengasuh/profil/buat', ProfilPengasuhBuat::class)->name('profil-pengasuh.buat');
         });
 
     Route::middleware('permission:kelola jadwal')

@@ -71,11 +71,72 @@
     </section>
 </div>
 
-{{-- Fitur yang menyusul --}}
-<div class="grid gap-3 sm:grid-cols-3">
-    @foreach ([['Laporan terbaru', 'Laporan harian dari pengasuh'], ['Foto terbaru', 'Foto kegiatan anak'], ['Pengumuman', 'Kabar dari daycare']] as [$judul, $ket])
-        <div class="rounded-ta border-[1.5px] border-dashed border-ink px-4 py-4 text-sm text-muted">
-            <b class="text-ink">{{ $judul }}</b><br>Segera hadir. {{ $ket }} akan tampil di sini.
-        </div>
-    @endforeach
+@if ($data['bolehLihatLaporan'] && $data['anak']->isNotEmpty())
+    @php
+        $tanggalLaporan = fn ($t) => $t->isToday() ? 'Hari ini' : ($t->isYesterday() ? 'Kemarin' : $t->translatedFormat('d M Y'));
+        $durasiTidur = fn (?int $m) => $m === null ? null : trim((intdiv($m, 60) ? intdiv($m, 60).' j ' : '').($m % 60 ? ($m % 60).' m' : ''));
+    @endphp
+    <div class="grid gap-6 lg:grid-cols-5 lg:items-start">
+        {{-- PK4-142: laporan harian terbaru per anak --}}
+        <section class="overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper lg:col-span-2" aria-labelledby="judul-laporan">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-ink bg-blue px-4 py-3">
+                <h2 id="judul-laporan" class="text-lg font-bold">Laporan terbaru</h2>
+                <a href="{{ route('orang-tua.laporan-anak.index') }}" class="text-sm font-semibold underline">Semua laporan →</a>
+            </header>
+            @foreach ($data['laporanTerbaru'] as ['anak' => $a, 'laporan' => $l])
+                @if ($l)
+                    <a href="{{ route('orang-tua.laporan-anak.index', ['anakId' => $a->id, 'tanggal' => $l->tanggal->toDateString()]) }}"
+                        class="block border-t border-ink px-4 py-3 text-sm transition first:border-t-0 hover:bg-cream" wire:key="laporan-{{ $a->id }}">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                            <b>{{ $a->nama_lengkap }}</b>
+                            <span class="text-xs text-muted">{{ $tanggalLaporan($l->tanggal) }}@if ($l->pengasuh) · {{ $l->pengasuh->nama }}@endif</span>
+                        </div>
+                        <div class="mt-1 flex flex-wrap gap-1.5 text-xs">
+                            @if ($l->suasana_hati)<span class="rounded-full border border-ink bg-yellow px-2 py-0.5">Suasana hati: {{ $l->labelSuasanaHati() }}</span>@endif
+                            @if ($l->status_makan)<span class="rounded-full border border-ink bg-mint px-2 py-0.5">Makan: {{ $l->labelStatusMakan() }}</span>@endif
+                            @if ($l->durasi_tidur_menit)<span class="rounded-full border border-ink bg-blue px-2 py-0.5">Tidur: {{ $durasiTidur($l->durasi_tidur_menit) }}</span>@endif
+                            @if ($l->lampiran_count)<span class="rounded-full border border-ink bg-cream px-2 py-0.5">{{ $l->lampiran_count }} foto</span>@endif
+                        </div>
+                        @if ($l->catatan_aktivitas)
+                            <p class="mt-1.5 line-clamp-2 text-muted">{{ $l->catatan_aktivitas }}</p>
+                        @endif
+                    </a>
+                @else
+                    <div class="border-t border-ink px-4 py-3 text-sm first:border-t-0" wire:key="laporan-{{ $a->id }}">
+                        <b>{{ $a->nama_lengkap }}</b>
+                        <p class="text-muted">Belum ada laporan harian dari pengasuh.</p>
+                    </div>
+                @endif
+            @endforeach
+        </section>
+
+        {{-- PK4-142: foto kegiatan terbaru --}}
+        <section class="overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper lg:col-span-3" aria-labelledby="judul-foto">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-ink bg-coral px-4 py-3">
+                <h2 id="judul-foto" class="text-lg font-bold">Foto kegiatan terbaru</h2>
+                <a href="{{ route('orang-tua.laporan-anak.index') }}" class="text-sm font-semibold underline">Lihat di laporan →</a>
+            </header>
+            @if ($data['fotoTerbaru']->isEmpty())
+                <p class="px-4 py-8 text-center text-sm text-muted">Belum ada foto kegiatan. Foto muncul setelah pengasuh melampirkannya di laporan harian.</p>
+            @else
+                <div class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
+                    @foreach ($data['fotoTerbaru'] as $f)
+                        <a href="{{ route('orang-tua.laporan-anak.index', ['anakId' => $f->anak_id, 'tanggal' => $f->tanggal_laporan->toDateString()]) }}"
+                            class="group overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper" wire:key="foto-{{ $f->id }}">
+                            <img src="{{ $f->url() }}" alt="{{ $f->keterangan ?: 'Foto kegiatan '.$f->nama_anak }}" loading="lazy"
+                                class="aspect-[4/3] w-full object-cover transition duration-200 group-hover:scale-[1.02]">
+                            <span class="block border-t-[1.5px] border-ink bg-cream px-2.5 py-1.5 text-xs">
+                                <b>{{ $f->nama_anak }}</b> · {{ $tanggalLaporan($f->tanggal_laporan) }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    </div>
+@endif
+
+{{-- Pengumuman menyusul setelah PBI-07 masuk ke main --}}
+<div class="rounded-ta border-[1.5px] border-dashed border-ink px-4 py-4 text-sm text-muted">
+    <b class="text-ink">Pengumuman</b><br>Segera hadir. Kabar dari daycare akan tampil di sini.
 </div>

@@ -6,6 +6,7 @@ use App\Models\JadwalKegiatan;
 use App\Models\JadwalShift;
 use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
+use App\Models\LaporanHarian;
 use App\Models\Tagihan;
 use App\Models\User;
 use Carbon\Carbon;
@@ -209,6 +210,77 @@ class DashboardPerPeranTest extends TestCase
             ->assertOk()
             ->assertSee('belum ada pendaftaran')
             ->assertSee('Tidak ada yang perlu Anda urus saat ini.');
+    }
+
+    private function laporan($anak, string $tanggal, array $isi = [], array $foto = []): LaporanHarian
+    {
+        $laporan = LaporanHarian::create([
+            'anak_id' => $anak->id, 'pengasuh_id' => $this->siti->id, 'tanggal' => $tanggal,
+            'status_makan' => 'baik', 'durasi_tidur_menit' => 75, 'suasana_hati' => 'ceria',
+            'catatan_aktivitas' => 'Bermain balok bersama teman.', ...$isi,
+        ]);
+        foreach ($foto as $keterangan) {
+            $laporan->lampiran()->create([
+                'path_file' => 'https://contoh.test/'.md5($keterangan).'.png', 'tipe_mime' => 'image/png',
+                'ukuran_file' => 120000, 'keterangan' => $keterangan,
+            ]);
+        }
+
+        return $laporan;
+    }
+
+    public function test_dashboard_orang_tua_menampilkan_laporan_dan_foto_terbaru(): void
+    {
+        $aisyah = $this->buatAnak('Aisyah Putri', $this->batita, 'aktif', $this->ibu);
+        $rafi = $this->buatAnak('Rafi Pratama', $this->batita, 'aktif', $this->ibu);
+        $this->laporan($aisyah, today()->subDays(3)->toDateString(), ['catatan_aktivitas' => 'Laporan lama Aisyah']);
+        $this->laporan($aisyah, today()->toDateString(), ['suasana_hati' => 'tenang'], ['Mewarnai gambar buah']);
+        $this->laporan($rafi, today()->subDay()->toDateString(), ['status_makan' => 'sebagian', 'durasi_tidur_menit' => 90], ['Bernyanyi bersama']);
+        // Laporan bertanggal setelah hari ini tidak boleh dianggap terbaru.
+        $this->laporan($rafi, today()->addDay()->toDateString(), ['catatan_aktivitas' => 'Laporan masa depan'], ['Foto masa depan']);
+
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Laporan terbaru')
+            ->assertSee('Suasana hati: Tenang')
+            ->assertSee('Makan: Sebagian')
+            ->assertSee('Tidur: 1 j 30 m')
+            ->assertSee('Siti Pengasuh')
+            ->assertSee('Hari ini')
+            ->assertSee('Kemarin')
+            ->assertDontSee('Laporan lama Aisyah')
+            ->assertDontSee('Laporan masa depan')
+            ->assertSee('Foto kegiatan terbaru')
+            ->assertSeeInOrder(['Mewarnai gambar buah', 'Bernyanyi bersama'])
+            ->assertDontSee('Foto masa depan')
+            ->assertSee(route('orang-tua.laporan-anak.index', ['anakId' => $aisyah->id, 'tanggal' => today()->toDateString()]))
+            ->assertDontSee('Segera hadir. Laporan', false);
+    }
+
+    public function test_dashboard_orang_tua_tanpa_laporan_menampilkan_keadaan_kosong(): void
+    {
+        $this->buatAnak('Aisyah Putri', $this->batita, 'aktif', $this->ibu);
+
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Belum ada laporan harian dari pengasuh.')
+            ->assertSee('Belum ada foto kegiatan.');
+    }
+
+    public function test_dashboard_orang_tua_tidak_memuat_laporan_dan_foto_anak_lain(): void
+    {
+        $this->buatAnak('Aisyah Putri', $this->batita, 'aktif', $this->ibu);
+        $anakLain = $this->buatAnak('Anak Orang Lain', $this->batita, 'aktif', User::factory()->create()->assignRole('orang_tua'));
+        $this->laporan($anakLain, today()->toDateString(), ['catatan_aktivitas' => 'Aktivitas Rahasia'], ['Foto Rahasia']);
+
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Aktivitas Rahasia')
+            ->assertDontSee('Foto Rahasia')
+            ->assertSee('Belum ada foto kegiatan.');
     }
 
     public function test_akun_tanpa_peran_melihat_pesan_bukan_error(): void

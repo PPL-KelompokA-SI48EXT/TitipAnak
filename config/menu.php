@@ -104,6 +104,7 @@ return [
                     ['label' => 'Laporan Perkembangan Anak', 'route' => 'orang-tua.laporan-perkembangan.index'],
                 ],
             ],
+            ['label' => 'Akun Saya', 'icon' => '👤', 'route' => 'orang-tua.akun', 'permission' => 'kelola pendaftaran sendiri'],
         ],
     ],
 ];

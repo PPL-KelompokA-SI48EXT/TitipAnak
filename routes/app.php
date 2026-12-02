@@ -18,6 +18,7 @@ use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
 use App\Livewire\Admin\RekapKehadiran;
 use App\Livewire\Admin\TagihanIndex;
 use App\Livewire\Dashboard;
+use App\Livewire\OrangTua\AkunSaya;
 use App\Livewire\OrangTua\JadwalAnak;
 use App\Livewire\OrangTua\KabarHariIni;
 use App\Livewire\OrangTua\PaketLayananIndex as PaketLayananIndexOrangTua;
@@ -103,6 +104,13 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->group(function () {
             Route::get('penjemput', PenjemputIndexPengasuh::class)->name('penjemput.index');
             Route::get('izin-penjemputan', IzinPenjemputanIndexPengasuh::class)->name('izin-penjemputan.index');
+        });
+
+    Route::middleware('role:orang_tua')
+        ->prefix('orang-tua')
+        ->name('orang-tua.')
+        ->group(function () {
+            Route::get('akun', AkunSaya::class)->name('akun');
         });
 
     Route::middleware('permission:kelola pendaftaran sendiri')

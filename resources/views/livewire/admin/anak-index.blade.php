@@ -135,6 +135,13 @@
                                         aria-label="Ubah data anak {{ $a->nama_lengkap }}">
                                         Ubah
                                     </a>
+                                    @if ($a->bisaDihapus())
+                                        <button type="button" wire:click="konfirmasiHapus({{ $a->id }})"
+                                            class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-coral px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5"
+                                            aria-label="Hapus data anak {{ $a->nama_lengkap }}">
+                                            Hapus
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -142,5 +149,11 @@
                 </tbody>
             </table>
         </div>
+    @endif
+
+    @if ($hapusAnak && $hapusAnak->bisaDihapus())
+        <x-konfirmasi-hapus judul="Hapus data anak?" tombol="Ya, hapus">
+            <x-anak.pesan-hapus :anak="$hapusAnak" />
+        </x-konfirmasi-hapus>
     @endif
 </div>

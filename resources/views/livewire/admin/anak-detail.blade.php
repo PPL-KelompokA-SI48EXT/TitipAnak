@@ -41,6 +41,13 @@
         </div>
     @endif
 
+    @if (session('galat'))
+        <div role="alert" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-coral px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="⚠️" /></span>
+            <span><b>Perhatian.</b> {{ session('galat') }}</span>
+        </div>
+    @endif
+
     @if ($alert)
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink px-4 py-3 text-sm {{ $alert[0] }}">
             <span aria-hidden="true"><x-ikon :e="$alert[1]" /></span>
@@ -224,4 +231,27 @@
             <p class="{{ $kosong }}">Belum ada penjemput terdaftar.</p>
         @endif
     </section>
+
+    @if ($bisaDihapus)
+        {{-- PBI-12e: Admin boleh menghapus data anak yang salah input atau tidak jadi mendaftar. --}}
+        <section aria-labelledby="hapus-anak-heading"
+            class="grid gap-3 rounded-ta border-[1.5px] border-ink bg-paper p-6 sm:flex sm:items-center sm:justify-between">
+            <div class="grid gap-0.5">
+                <h2 id="hapus-anak-heading" class="text-xl font-bold">Hapus data anak?</h2>
+                <p class="text-sm text-muted">
+                    Hapus data anak jika salah input atau tidak jadi mendaftar. Pendaftaran terkait juga akan dihapus dari daftar.
+                </p>
+            </div>
+            <button type="button" wire:click="konfirmasiHapus"
+                class="inline-flex min-h-11 w-fit shrink-0 items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-coral px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                Hapus data anak
+            </button>
+        </section>
+    @endif
+
+    @if ($konfirmasiHapusTerbuka && $bisaDihapus)
+        <x-konfirmasi-hapus judul="Hapus data anak?" tombol="Ya, hapus">
+            <x-anak.pesan-hapus :anak="$anak" />
+        </x-konfirmasi-hapus>
+    @endif
 </div>

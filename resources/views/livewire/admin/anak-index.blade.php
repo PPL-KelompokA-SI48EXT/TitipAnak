@@ -25,6 +25,13 @@
         </div>
     @endif
 
+    @if (session('galat'))
+        <div role="alert" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-coral px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="⚠️" /></span>
+            <span><b>Perhatian.</b> {{ session('galat') }}</span>
+        </div>
+    @endif
+
     {{-- Tab status --}}
     <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status anak">
         @foreach ($tab as $kode => $label)
@@ -117,11 +124,18 @@
                                 <x-anak.status-badge :status="$a->status" />
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
-                                <a href="{{ route('admin.anak.detail', $a) }}"
-                                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream"
-                                    aria-label="Lihat detail data anak {{ $a->nama_lengkap }}">
-                                    Detail
-                                </a>
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.anak.detail', $a) }}"
+                                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream"
+                                        aria-label="Lihat detail data anak {{ $a->nama_lengkap }}">
+                                        Detail
+                                    </a>
+                                    <a href="{{ route('admin.anak.ubah', $a) }}"
+                                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5"
+                                        aria-label="Ubah data anak {{ $a->nama_lengkap }}">
+                                        Ubah
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

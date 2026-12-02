@@ -40,6 +40,13 @@
         </div>
     </div>
 
+    @if (session('sukses'))
+        <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="✅" /></span>
+            <span><b>Berhasil.</b> {{ session('sukses') }}</span>
+        </div>
+    @endif
+
     @if ($alert)
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink px-4 py-3 text-sm {{ $alert[0] }}">
             <x-ikon :e="$alert[1]" />
@@ -131,10 +138,16 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="anak-heading" class="text-xl font-bold">Data anak</h2>
             @if ($anak && auth()->user()?->can('verifikasi pendaftaran'))
-                <a href="{{ route('admin.anak.detail', $anak) }}"
-                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
-                    Lihat detail anak
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('admin.anak.ubah', ['anak' => $anak, 'dari' => 'pendaftaran']) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                        Ubah data anak
+                    </a>
+                    <a href="{{ route('admin.anak.detail', $anak) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                        Lihat detail anak
+                    </a>
+                </div>
             @endif
         </div>
         @if ($anak)

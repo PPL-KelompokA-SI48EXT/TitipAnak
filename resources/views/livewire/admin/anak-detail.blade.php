@@ -34,6 +34,13 @@
         </div>
     </div>
 
+    @if (session('sukses'))
+        <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="✅" /></span>
+            <span><b>Berhasil.</b> {{ session('sukses') }}</span>
+        </div>
+    @endif
+
     @if ($alert)
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink px-4 py-3 text-sm {{ $alert[0] }}">
             <span aria-hidden="true"><x-ikon :e="$alert[1]" /></span>
@@ -47,7 +54,13 @@
     @endif
 
     <section aria-labelledby="identitas-heading" class="{{ $kartu }}">
-        <h2 id="identitas-heading" class="text-xl font-bold">Identitas anak</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="identitas-heading" class="text-xl font-bold">Identitas anak</h2>
+            <a href="{{ route('admin.anak.ubah', $anak) }}"
+                class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                Ubah data anak
+            </a>
+        </div>
 
         <dl class="grid items-start gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div class="grid gap-0.5">

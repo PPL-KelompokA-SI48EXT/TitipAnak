@@ -17,6 +17,7 @@ use App\Livewire\Admin\PendaftaranDetail as PendaftaranDetailAdmin;
 use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
 use App\Livewire\Admin\ProfilPengasuhBuat;
 use App\Livewire\Admin\ProfilPengasuhIndex;
+use App\Livewire\Admin\ProfilPengasuhUbah;
 use App\Livewire\Admin\RekapKehadiran;
 use App\Livewire\Admin\TagihanIndex;
 use App\Livewire\Dashboard;
@@ -57,6 +58,7 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('akun/{user}/ubah', AkunUbah::class)->whereNumber('user')->name('akun.ubah');
             Route::get('pengasuh/profil', ProfilPengasuhIndex::class)->name('profil-pengasuh.index');
             Route::get('pengasuh/profil/buat', ProfilPengasuhBuat::class)->name('profil-pengasuh.buat');
+            Route::get('pengasuh/profil/{profilPengasuh}/ubah', ProfilPengasuhUbah::class)->whereNumber('profilPengasuh')->name('profil-pengasuh.ubah');
         });
 
     Route::middleware('permission:kelola jadwal')

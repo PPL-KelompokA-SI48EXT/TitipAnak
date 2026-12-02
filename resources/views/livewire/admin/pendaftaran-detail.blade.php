@@ -128,7 +128,15 @@
     </div>
 
     <section aria-labelledby="anak-heading" class="{{ $kartu }}">
-        <h2 id="anak-heading" class="text-xl font-bold">Data anak</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="anak-heading" class="text-xl font-bold">Data anak</h2>
+            @if ($anak && auth()->user()?->can('verifikasi pendaftaran'))
+                <a href="{{ route('admin.anak.detail', $anak) }}"
+                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                    Lihat detail anak
+                </a>
+            @endif
+        </div>
         @if ($anak)
             <dl class="grid items-start gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div class="grid gap-0.5">

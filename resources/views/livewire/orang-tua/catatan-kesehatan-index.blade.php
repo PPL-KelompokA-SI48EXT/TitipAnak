@@ -80,6 +80,11 @@
                             aria-label="Lihat catatan kesehatan {{ $a->nama_lengkap }}">
                             Lihat rincian
                         </a>
+                        <a href="{{ route('orang-tua.catatan-kesehatan.ubah', ['anak' => $a, 'dari' => 'catatan-kesehatan']) }}"
+                            class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
+                            aria-label="Ubah catatan kesehatan {{ $a->nama_lengkap }}">
+                            Ubah catatan
+                        </a>
                     @else
                         <a href="{{ route('orang-tua.catatan-kesehatan.buat', ['anak' => $a, 'dari' => 'catatan-kesehatan']) }}"
                             class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"

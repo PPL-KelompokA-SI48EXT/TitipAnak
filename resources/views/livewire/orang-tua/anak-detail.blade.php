@@ -133,10 +133,16 @@
                     Isi catatan kesehatan
                 </a>
             @elseif ($catatanKesehatan && auth()->user()?->can('kelola data anak'))
-                <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $anak, 'dari' => 'anak']) }}"
-                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
-                    Lihat catatan kesehatan
-                </a>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $anak, 'dari' => 'anak']) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                        Lihat catatan kesehatan
+                    </a>
+                    <a href="{{ route('orang-tua.catatan-kesehatan.ubah', ['anak' => $anak, 'dari' => 'anak']) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                        Ubah catatan kesehatan
+                    </a>
+                </div>
             @endif
         </div>
 

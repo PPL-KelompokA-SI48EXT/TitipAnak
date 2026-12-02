@@ -81,6 +81,7 @@ class Login extends Component
 
         RateLimiter::clear($throttleKey);
         session()->regenerate();
+        session()->put('last_activity_at', now()->timestamp);
 
         $user->update(['terakhir_login' => now()]);
 

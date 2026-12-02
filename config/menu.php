@@ -26,7 +26,15 @@ return [
     [
         'group' => 'Admin',
         'items' => [
-            ['label' => 'Akun Pengguna', 'icon' => '👥', 'route' => null, 'permission' => 'kelola akun'],
+            [
+                'label' => 'Akun Pengguna', 'icon' => '👥', 'permission' => 'kelola akun',
+                'children' => [
+                    ['label' => 'Daftar Akun', 'route' => 'admin.akun.index'],
+                    ['label' => 'Buat Akun', 'route' => 'admin.akun.buat'],
+                    ['label' => 'Daftar Profil Pengasuh', 'route' => 'admin.profil-pengasuh.index'],
+                    ['label' => 'Tambah Profil Pengasuh', 'route' => 'admin.profil-pengasuh.buat'],
+                ],
+            ],
             ['label' => 'Paket Layanan', 'icon' => '📦', 'route' => 'admin.paket-layanan.index', 'permission' => 'kelola master data'],
             ['label' => 'Pendaftaran', 'icon' => '📝', 'route' => 'admin.pendaftaran.index', 'permission' => 'verifikasi pendaftaran'],
             ['label' => 'Data Anak', 'icon' => '🧒', 'route' => 'admin.anak.index', 'permission' => 'verifikasi pendaftaran'],
@@ -121,6 +129,7 @@ return [
             ],
 
             ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'orang-tua.pengumuman.index', 'permission' => 'lihat pengumuman orang tua'],
+            ['label' => 'Akun Saya', 'icon' => '👤', 'route' => 'orang-tua.akun', 'permission' => 'kelola pendaftaran sendiri'],
         ],
     ],
 ];

@@ -36,6 +36,14 @@
                         <div class="truncate text-xs text-muted">{{ $user->email }}</div>
                     </div>
 
+                    @if ($user->hasRole('orang_tua') && Route::has('orang-tua.akun'))
+                        <a href="{{ route('orang-tua.akun') }}"
+                            class="mb-2 flex items-center gap-2 rounded-ta border-[1.5px] border-transparent px-3 py-2 text-sm font-semibold transition hover:border-ink hover:bg-cream">
+                            <span aria-hidden="true">👤</span>
+                            <span>Akun Saya</span>
+                        </a>
+                    @endif
+
                     @if (config('titipanak.dev_switcher'))
                         <x-dev.akun-switcher :current="$user" />
                     @endif

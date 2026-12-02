@@ -16,6 +16,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Batas waktu sesi tidak aktif (menit)
+    |--------------------------------------------------------------------------
+    |
+    | Jika pengguna yang sudah login tidak melakukan aktivitas melebihi durasi
+    | ini, sesi akan diakhiri otomatis dan pengguna diarahkan ke halaman login.
+    |
+    */
+    'idle_timeout_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
+
+    /*
+    |--------------------------------------------------------------------------
     | Peran (nama role Spatie) beserta tampilannya
     |--------------------------------------------------------------------------
     */

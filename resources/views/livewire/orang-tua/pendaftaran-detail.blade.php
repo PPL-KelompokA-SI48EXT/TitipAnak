@@ -26,6 +26,13 @@
         </div>
     </div>
 
+    @if (session('sukses'))
+        <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
+            <x-ikon e="✅" />
+            <span><b>Berhasil.</b> {{ session('sukses') }}</span>
+        </div>
+    @endif
+
     @if ($alert)
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink px-4 py-3 text-sm {{ $alert[0] }}">
             <x-ikon :e="$alert[1]" />
@@ -78,7 +85,12 @@
                             <p class="text-xs text-muted">{{ $petunjuk[$kunci] }}</p>
                         </div>
 
-                        @if (! $syarat['lengkap'] && $kunci === 'penjemput' && $pendaftaran->anak && auth()->user()->can('kelola penjemput'))
+                        @if (! $syarat['lengkap'] && $kunci === 'anak' && auth()->user()->can('kelola data anak'))
+                            <a href="{{ route('orang-tua.anak.buat', $pendaftaran) }}"
+                                class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
+                                Tambah data anak
+                            </a>
+                        @elseif (! $syarat['lengkap'] && $kunci === 'penjemput' && $pendaftaran->anak && auth()->user()->can('kelola penjemput'))
                             <a href="{{ route('orang-tua.penjemput.index') }}"
                                 class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
                                 Tambah penjemput
@@ -108,6 +120,20 @@
                 <dt class="text-muted">Nama anak</dt>
                 <dd class="font-semibold">{{ $pendaftaran->anak?->nama_lengkap ?? 'Belum diisi' }}</dd>
             </div>
+            @if ($pendaftaran->anak)
+                <div class="grid gap-0.5">
+                    <dt class="text-muted">Tanggal lahir</dt>
+                    <dd class="font-semibold">{{ $pendaftaran->anak->tanggal_lahir?->translatedFormat('d M Y') ?? '—' }}</dd>
+                </div>
+                <div class="grid gap-0.5">
+                    <dt class="text-muted">Jenis kelamin</dt>
+                    <dd class="font-semibold">{{ $pendaftaran->anak->labelJenisKelamin() }}</dd>
+                </div>
+                <div class="grid gap-0.5">
+                    <dt class="text-muted">Kelompok usia</dt>
+                    <dd class="font-semibold">{{ $pendaftaran->anak->kelompokUsia?->nama ?? 'Belum ditetapkan' }}</dd>
+                </div>
+            @endif
             <div class="grid gap-0.5">
                 <dt class="text-muted">Dibuat</dt>
                 <dd class="font-semibold">{{ $tanggal($pendaftaran->created_at) }}</dd>

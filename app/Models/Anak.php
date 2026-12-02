@@ -17,11 +17,22 @@ class Anak extends Model
 
     protected $table = 'anak';
 
+    /** Kode jenis kelamin dan label yang ditampilkan ke pengguna. */
+    public const JENIS_KELAMIN = [
+        'L' => 'Laki-laki',
+        'P' => 'Perempuan',
+    ];
+
     protected function casts(): array
     {
         return [
             'tanggal_lahir' => 'date',
         ];
+    }
+
+    public function pendaftaran(): BelongsTo
+    {
+        return $this->belongsTo(Pendaftaran::class);
     }
 
     public function orangTua(): BelongsTo
@@ -57,14 +68,22 @@ class Anak extends Model
     {
         return $this->belongsTo(KelompokUsia::class);
     }
+
+    public function labelJenisKelamin(): string
+    {
+        return self::JENIS_KELAMIN[$this->jenis_kelamin] ?? $this->jenis_kelamin;
+    }
+
     public function laporanHarian(): HasMany
     {
         return $this->hasMany(LaporanHarian::class);
     }
+
     public function laporanInsiden(): HasMany
     {
         return $this->hasMany(LaporanInsiden::class);
     }
+
     public function laporanPerkembangan(): HasMany
     {
         return $this->hasMany(LaporanPerkembangan::class);

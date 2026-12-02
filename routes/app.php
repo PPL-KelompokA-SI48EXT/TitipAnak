@@ -15,6 +15,7 @@ use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
 use App\Livewire\Admin\RekapKehadiran;
 use App\Livewire\Admin\TagihanIndex;
 use App\Livewire\Dashboard;
+use App\Livewire\OrangTua\AnakBuat;
 use App\Livewire\OrangTua\JadwalAnak;
 use App\Livewire\OrangTua\KabarHariIni;
 use App\Livewire\OrangTua\PaketLayananIndex as PaketLayananIndexOrangTua;
@@ -127,6 +128,15 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('pendaftaran', PendaftaranIndex::class)->name('pendaftaran.index');
             Route::get('pendaftaran/buat', PendaftaranBuat::class)->name('pendaftaran.buat');
             Route::get('pendaftaran/{pendaftaran}', PendaftaranDetail::class)->whereNumber('pendaftaran')->name('pendaftaran.detail');
+        });
+
+    Route::middleware('permission:kelola data anak')
+        ->prefix('orang-tua')
+        ->name('orang-tua.')
+        ->group(function () {
+            Route::get('pendaftaran/{pendaftaran}/anak/buat', AnakBuat::class)
+                ->whereNumber('pendaftaran')
+                ->name('anak.buat');
         });
 
     Route::middleware('permission:kelola penjemput')

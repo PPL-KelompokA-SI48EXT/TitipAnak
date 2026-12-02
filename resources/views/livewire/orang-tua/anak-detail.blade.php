@@ -132,28 +132,39 @@
                     class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
                     Isi catatan kesehatan
                 </a>
+            @elseif ($catatanKesehatan && auth()->user()?->can('kelola data anak'))
+                <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $anak, 'dari' => 'anak']) }}"
+                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                    Lihat catatan kesehatan
+                </a>
             @endif
         </div>
 
         @if ($catatanKesehatan)
-            <dl class="grid items-start gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                <div class="grid gap-0.5">
-                    <dt class="text-muted">Riwayat medis</dt>
-                    <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->riwayat_medis) }}</dd>
-                </div>
-                <div class="grid gap-0.5">
-                    <dt class="text-muted">Alergi</dt>
-                    <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->alergi) }}</dd>
-                </div>
-                <div class="grid gap-0.5">
-                    <dt class="text-muted">Pantangan makanan</dt>
-                    <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->pantangan_makanan) }}</dd>
-                </div>
-                <div class="grid gap-0.5">
-                    <dt class="text-muted">Catatan lain</dt>
-                    <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->catatan) }}</dd>
-                </div>
-            </dl>
+            @if ($catatanKesehatan->tanpaKondisiKhusus())
+                <p class="rounded-ta border border-ink bg-cream px-4 py-3 text-sm">
+                    Tidak ada riwayat medis, alergi, maupun pantangan makanan khusus.
+                </p>
+            @else
+                <dl class="grid items-start gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+                    <div class="grid gap-0.5">
+                        <dt class="text-muted">Riwayat medis</dt>
+                        <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->riwayat_medis) }}</dd>
+                    </div>
+                    <div class="grid gap-0.5">
+                        <dt class="text-muted">Alergi</dt>
+                        <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->alergi) }}</dd>
+                    </div>
+                    <div class="grid gap-0.5">
+                        <dt class="text-muted">Pantangan makanan</dt>
+                        <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->pantangan_makanan) }}</dd>
+                    </div>
+                    <div class="grid gap-0.5">
+                        <dt class="text-muted">Catatan lain</dt>
+                        <dd class="whitespace-pre-line font-semibold">{{ $isi($catatanKesehatan->catatan) }}</dd>
+                    </div>
+                </dl>
+            @endif
         @else
             <p class="{{ $kosong }}">Catatan kesehatan belum diisi.</p>
         @endif

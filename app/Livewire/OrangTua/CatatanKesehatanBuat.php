@@ -45,7 +45,11 @@ class CatatanKesehatanBuat extends Component
         $model = $this->anakMilikSendiri($anak);
 
         $this->anakId = $model->id;
-        $this->dari = request()->query('dari') === 'pendaftaran' ? 'pendaftaran' : '';
+
+        $asal = request()->query('dari');
+        $this->dari = in_array($asal, ['pendaftaran', 'catatan-kesehatan', 'catatan-kesehatan-detail'], true)
+            ? $asal
+            : '';
 
         if ($model->catatanKesehatan !== null) {
             $this->redirect($this->tujuanKembali($model));
@@ -87,9 +91,32 @@ class CatatanKesehatanBuat extends Component
 
     protected function tujuanKembali(Anak $anak): string
     {
-        return $this->kembaliKePendaftaran($anak)
-            ? route('orang-tua.pendaftaran.detail', $anak->pendaftaran)
-            : route('orang-tua.anak.detail', $anak);
+        if ($this->kembaliKePendaftaran($anak)) {
+            return route('orang-tua.pendaftaran.detail', $anak->pendaftaran);
+        }
+
+        if ($this->dari === 'catatan-kesehatan') {
+            return route('orang-tua.catatan-kesehatan.index');
+        }
+
+        if ($this->dari === 'catatan-kesehatan-detail') {
+            return route('orang-tua.catatan-kesehatan.detail', $anak);
+        }
+
+        return route('orang-tua.anak.detail', $anak);
+    }
+
+    protected function labelKembali(Anak $anak): string
+    {
+        if ($this->kembaliKePendaftaran($anak)) {
+            return 'Kembali ke Status Pendaftaran';
+        }
+
+        if (in_array($this->dari, ['catatan-kesehatan', 'catatan-kesehatan-detail'], true)) {
+            return 'Kembali ke Catatan Kesehatan';
+        }
+
+        return 'Kembali ke Detail Data Anak';
     }
 
     /**
@@ -247,16 +274,12 @@ class CatatanKesehatanBuat extends Component
             return view('livewire.kosong');
         }
 
-        $kembaliKePendaftaran = $this->kembaliKePendaftaran($anak);
-
         return view('livewire.orang-tua.catatan-kesehatan-buat', [
             'anak' => $anak,
             'maksKarakter' => CatatanKesehatan::MAKS_KARAKTER,
             'pendaftaranDraft' => $anak->pendaftaran?->status === 'draft',
             'kembaliUrl' => $this->tujuanKembali($anak),
-            'kembaliLabel' => $kembaliKePendaftaran
-                ? 'Kembali ke Status Pendaftaran'
-                : 'Kembali ke Detail Data Anak',
+            'kembaliLabel' => $this->labelKembali($anak),
         ]);
     }
 }

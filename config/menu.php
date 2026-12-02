@@ -102,6 +102,7 @@ return [
             ['label' => 'Paket Layanan', 'icon' => '📦', 'route' => 'orang-tua.paket-layanan.index', 'permission' => 'kelola pendaftaran sendiri'],
             ['label' => 'Pendaftaran', 'icon' => '📝', 'route' => 'orang-tua.pendaftaran.index', 'permission' => 'kelola pendaftaran sendiri'],
             ['label' => 'Data Anak', 'icon' => '🧒', 'route' => 'orang-tua.anak.index', 'permission' => 'kelola data anak'],
+            ['label' => 'Catatan Kesehatan', 'icon' => '📋', 'route' => 'orang-tua.catatan-kesehatan.index', 'permission' => 'kelola data anak'],
             ['label' => 'Kabar Hari Ini', 'icon' => '😊', 'route' => 'orang-tua.kabar-hari-ini', 'permission' => 'lihat jadwal anak'],
             ['label' => 'Jadwal Anak', 'icon' => '🧸', 'route' => 'orang-tua.jadwal-anak', 'permission' => 'lihat jadwal anak'],
             ['label' => 'Tagihan', 'icon' => '💳', 'route' => 'orang-tua.tagihan.index', 'permission' => 'bayar tagihan'],

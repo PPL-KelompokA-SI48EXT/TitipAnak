@@ -131,11 +131,20 @@
                                 <td class="px-4 py-3 text-xs text-muted">
                                     {{ $u->terakhir_login ? $u->terakhir_login->format('d M Y, H:i') : 'Belum pernah' }}
                                 </td>
-                                <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('admin.akun.ubah', $u) }}"
-                                        class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-paper px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
-                                        Ubah
-                                    </a>
+                                <td class="whitespace-nowrap px-4 py-3 text-right">
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('admin.akun.ubah', $u) }}"
+                                            class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-paper px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
+                                            Ubah
+                                        </a>
+                                        @if (auth()->id() !== $u->id)
+                                            <button type="button" wire:click="konfirmasiHapus({{ $u->id }})"
+                                                aria-label="Hapus akun {{ $u->nama }}"
+                                                class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-coral px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5">
+                                                Hapus
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -174,4 +183,12 @@
             </div>
         @endif
     </div>
+
+    @if ($hapusAkun)
+        <x-konfirmasi-hapus judul="Hapus akun pengguna?" tombol="Ya, hapus">
+            <p>
+                Akun <b>{{ $hapusAkun->nama }}</b> (<code>{{ $hapusAkun->email }}</code>) akan dihapus dan tidak dapat digunakan untuk masuk lagi.
+            </p>
+        </x-konfirmasi-hapus>
+    @endif
 </div>

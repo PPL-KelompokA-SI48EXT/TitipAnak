@@ -23,6 +23,8 @@ class AkunIndex extends Component
     #[Url(except: '')]
     public string $peran = '';
 
+    public ?int $hapusId = null;
+
     public function updated(string $name): void
     {
         if (in_array($name, ['q', 'peran'], true)) {
@@ -40,6 +42,47 @@ class AkunIndex extends Component
     {
         $this->reset('q', 'peran');
         $this->resetPage();
+    }
+
+    public function konfirmasiHapus(int $id): void
+    {
+        if ($id === auth()->id()) {
+            session()->flash('galat', 'Anda tidak dapat menghapus akun yang sedang dipakai.');
+
+            return;
+        }
+
+        $this->hapusId = User::whereKey($id)->value('id');
+    }
+
+    public function batalHapus(): void
+    {
+        $this->hapusId = null;
+    }
+
+    public function hapus(): void
+    {
+        abort_unless(auth()->user()?->can('kelola akun'), 403);
+
+        $user = $this->hapusId ? User::find($this->hapusId) : null;
+        $this->batalHapus();
+
+        if (! $user) {
+            session()->flash('sukses', 'Akun sudah tidak ada.');
+
+            return;
+        }
+
+        if ($user->is(auth()->user())) {
+            session()->flash('galat', 'Anda tidak dapat menghapus akun yang sedang dipakai.');
+
+            return;
+        }
+
+        $nama = $user->nama;
+        $user->delete();
+
+        session()->flash('sukses', "Akun {$nama} berhasil dihapus.");
     }
 
     public function render(): View
@@ -66,6 +109,7 @@ class AkunIndex extends Component
             'total' => User::count(),
             'roles' => $roles,
             'peranAktif' => $peranValid,
+            'hapusAkun' => $this->hapusId ? User::find($this->hapusId) : null,
         ]);
     }
 }

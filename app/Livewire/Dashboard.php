@@ -11,6 +11,7 @@ use App\Models\KelompokUsia;
 use App\Models\LampiranLaporan;
 use App\Models\LaporanHarian;
 use App\Models\Pendaftaran;
+use App\Models\Pengumuman;
 use App\Models\Tagihan;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -22,8 +23,7 @@ use Livewire\Component;
 /**
  * PBI-20: dashboard per peran (gambaran umum dalam satu layar).
  *
- * Hanya membaca data yang sudah ada. Bagian yang bergantung pada fitur yang belum masuk main (pengumuman, PBI-07)
- * ditandai "segera hadir" di tampilan.
+ * Hanya membaca data yang sudah ada. Pengumuman diambil dari PBI-07 (hanya yang sudah terbit).
  */
 #[Title('Dashboard')]
 class Dashboard extends Component
@@ -152,6 +152,7 @@ class Dashboard extends Component
             'belum' => $daftarAnak->where('status', 'belum')->count(),
             'pulang' => $daftarAnak->where('status', 'pulang')->count(),
             'perKelompok' => $perKelompok,
+            'pengumuman' => $this->pengumumanTerbaru('lihat pengumuman pengasuh'),
         ];
     }
 
@@ -200,7 +201,29 @@ class Dashboard extends Component
             'bolehLihatLaporan' => $bolehLaporan,
             'laporanTerbaru' => $bolehLaporan ? $this->laporanTerbaru($anak, $hariIni) : collect(),
             'fotoTerbaru' => $bolehLaporan ? $this->fotoTerbaru($anak, $hariIni) : collect(),
+            'pengumuman' => $this->pengumumanTerbaru('lihat pengumuman orang tua'),
         ];
+    }
+
+    /**
+     * PK4-141 dan PK4-142: tiga pengumuman terbit terbaru dari Admin (PBI-07).
+     * Null bila pengguna tidak punya izin membaca pengumuman, supaya kartunya tidak ditampilkan.
+     *
+     * @return Collection<int, Pengumuman>|null
+     */
+    private function pengumumanTerbaru(string $izin): ?Collection
+    {
+        if (! auth()->user()->can($izin)) {
+            return null;
+        }
+
+        return Pengumuman::query()
+            ->where('status', 'terbit')
+            ->where('terbit_pada', '<=', now())
+            ->orderByDesc('terbit_pada')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get(['id', 'judul', 'isi', 'terbit_pada']);
     }
 
     /**

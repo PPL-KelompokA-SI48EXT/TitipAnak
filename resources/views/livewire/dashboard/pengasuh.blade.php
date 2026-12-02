@@ -89,9 +89,6 @@
             </section>
         @endif
 
-        {{-- Pengumuman (menunggu PBI-07) --}}
-        <div class="rounded-ta border-[1.5px] border-dashed border-ink px-4 py-4 text-sm text-muted">
-            <b class="text-ink">Pengumuman</b><br>Segera hadir. Pengumuman dari Admin akan tampil di sini.
-        </div>
+        <x-dashboard.pengumuman :pengumuman="$data['pengumuman']" :semua="route('pengasuh.pengumuman.index')" />
     </div>
 </div>

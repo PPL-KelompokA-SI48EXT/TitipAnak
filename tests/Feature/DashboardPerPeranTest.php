@@ -7,6 +7,7 @@ use App\Models\JadwalShift;
 use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
 use App\Models\LaporanHarian;
+use App\Models\Pengumuman;
 use App\Models\Tagihan;
 use App\Models\User;
 use Carbon\Carbon;
@@ -182,7 +183,8 @@ class DashboardPerPeranTest extends TestCase
             ->assertSee('Rp 2.000.000')
             ->assertSee('1 tagihan sudah lewat jatuh tempo')
             ->assertSee('1 disetujui')
-            ->assertSee('Segera hadir')
+            ->assertSee('Belum ada pengumuman dari daycare.')
+            ->assertDontSee('Segera hadir')
             ->assertSee(route('orang-tua.kabar-hari-ini'), false)
             ->assertSee(route('orang-tua.tagihan.index'), false);
     }
@@ -281,6 +283,46 @@ class DashboardPerPeranTest extends TestCase
             ->assertDontSee('Aktivitas Rahasia')
             ->assertDontSee('Foto Rahasia')
             ->assertSee('Belum ada foto kegiatan.');
+    }
+
+    private function pengumuman(string $judul, string $status = 'terbit', ?Carbon $terbit = null): void
+    {
+        $admin = User::query()->role('admin')->first() ?? User::factory()->create()->assignRole('admin');
+        Pengumuman::create([
+            'judul' => $judul, 'isi' => "Isi $judul", 'status' => $status,
+            'terbit_pada' => $status === 'terbit' ? ($terbit ?? now()) : null, 'dibuat_oleh_id' => $admin->id,
+        ]);
+    }
+
+    public function test_dashboard_menampilkan_tiga_pengumuman_terbit_terbaru_untuk_pengasuh_dan_orang_tua(): void
+    {
+        $this->buatAnak('Aisyah Putri', $this->batita, 'aktif', $this->ibu);
+        $this->pengumuman('Libur Natal', terbit: now()->subDays(5));
+        $this->pengumuman('Pentas Seni', terbit: now()->subDays(2));
+        $this->pengumuman('Pemeriksaan Gigi', terbit: now()->subDay());
+        $this->pengumuman('Lomba Mewarnai', terbit: now()->subHour());
+        $this->pengumuman('Masih Draf', 'draf');
+        $this->pengumuman('Terbit Besok', terbit: now()->addDay());
+
+        foreach ([[$this->ibu, 'orang-tua.pengumuman.index'], [$this->siti, 'pengasuh.pengumuman.index']] as [$user, $rute]) {
+            $this->actingAs($user)
+                ->get(route('dashboard'))
+                ->assertOk()
+                ->assertSeeInOrder(['Lomba Mewarnai', 'Isi Lomba Mewarnai', 'Pemeriksaan Gigi', 'Pentas Seni'])
+                ->assertDontSee('Libur Natal')
+                ->assertDontSee('Masih Draf')
+                ->assertDontSee('Terbit Besok')
+                ->assertDontSee('Segera hadir')
+                ->assertSee(route($rute), false);
+        }
+    }
+
+    public function test_dashboard_pengasuh_tanpa_pengumuman_menampilkan_keadaan_kosong(): void
+    {
+        $this->actingAs($this->siti)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Belum ada pengumuman dari daycare.');
     }
 
     public function test_akun_tanpa_peran_melihat_pesan_bukan_error(): void

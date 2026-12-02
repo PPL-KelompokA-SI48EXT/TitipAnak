@@ -109,7 +109,15 @@
     @endif
 
     <section aria-labelledby="rincian-heading" class="grid gap-4 rounded-ta border-[1.5px] border-ink bg-paper p-6">
-        <h2 id="rincian-heading" class="text-xl font-bold">Rincian</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="rincian-heading" class="text-xl font-bold">Rincian</h2>
+            @if ($pendaftaran->anak && auth()->user()?->can('kelola data anak'))
+                <a href="{{ route('orang-tua.anak.detail', $pendaftaran->anak) }}"
+                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                    Lihat detail anak
+                </a>
+            @endif
+        </div>
 
         <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
             <div class="grid gap-0.5">

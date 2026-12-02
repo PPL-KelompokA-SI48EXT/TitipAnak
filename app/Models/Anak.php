@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['pendaftaran_id', 'orang_tua_id', 'kelompok_usia_id', 'nama_lengkap', 'tanggal_lahir', 'jenis_kelamin', 'status'])]
@@ -21,6 +22,13 @@ class Anak extends Model
     public const JENIS_KELAMIN = [
         'L' => 'Laki-laki',
         'P' => 'Perempuan',
+    ];
+
+    /** Status anak dan label yang ditampilkan ke pengguna. */
+    public const STATUS = [
+        'menunggu' => 'Menunggu',
+        'aktif' => 'Aktif',
+        'nonaktif' => 'Nonaktif',
     ];
 
     protected function casts(): array
@@ -69,9 +77,37 @@ class Anak extends Model
         return $this->belongsTo(KelompokUsia::class);
     }
 
+    public function catatanKesehatan(): HasOne
+    {
+        return $this->hasOne(CatatanKesehatan::class);
+    }
+
     public function labelJenisKelamin(): string
     {
         return self::JENIS_KELAMIN[$this->jenis_kelamin] ?? $this->jenis_kelamin;
+    }
+
+    public function labelStatus(): string
+    {
+        return self::STATUS[$this->status] ?? $this->status;
+    }
+
+    /** Usia anak dalam tahun dan bulan (mis. "2 tahun 10 bulan", "8 bulan", atau "< 1 bulan"). */
+    public function usiaLabel(): ?string
+    {
+        if ($this->tanggal_lahir === null) {
+            return null;
+        }
+
+        $bulan = (int) floor($this->tanggal_lahir->diffInMonths(now()));
+
+        if ($bulan < 1) {
+            return '< 1 bulan';
+        }
+
+        return $bulan >= 12
+            ? intdiv($bulan, 12).' tahun'.($bulan % 12 ? ' '.($bulan % 12).' bulan' : '')
+            : $bulan.' bulan';
     }
 
     public function laporanHarian(): HasMany

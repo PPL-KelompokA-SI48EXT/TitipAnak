@@ -160,7 +160,12 @@
                 </span>
             </div>
 
-            @if ($catatanKesehatan === null)
+            @if ($catatanKesehatan !== null)
+                <a href="{{ route('orang-tua.catatan-kesehatan.ubah', $anak) }}"
+                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                    Ubah catatan kesehatan
+                </a>
+            @else
                 <a href="{{ route('orang-tua.catatan-kesehatan.buat', ['anak' => $anak, 'dari' => 'catatan-kesehatan-detail']) }}"
                     class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
                     Isi catatan kesehatan

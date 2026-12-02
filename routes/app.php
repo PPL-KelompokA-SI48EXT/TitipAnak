@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\AkunBuat;
 use App\Livewire\Admin\AkunIndex;
+use App\Livewire\Admin\AkunUbah;
 use App\Livewire\Admin\JadwalKegiatanBuat;
 use App\Livewire\Admin\JadwalKegiatanIndex;
 use App\Livewire\Admin\JadwalKegiatanUbah;
@@ -50,6 +51,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->group(function () {
             Route::get('akun', AkunIndex::class)->name('akun.index');
             Route::get('akun/buat', AkunBuat::class)->name('akun.buat');
+            Route::get('akun/{user}/ubah', AkunUbah::class)->whereNumber('user')->name('akun.ubah');
         });
 
     Route::middleware('permission:kelola jadwal')

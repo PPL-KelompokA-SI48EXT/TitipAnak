@@ -12,6 +12,20 @@
         </a>
     </div>
 
+    @if (session('sukses'))
+        <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="✅" /></span>
+            <span><b>Berhasil.</b> {{ session('sukses') }}</span>
+        </div>
+    @endif
+
+    @if (session('galat'))
+        <div role="alert" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-coral px-4 py-3 text-sm">
+            <span aria-hidden="true"><x-ikon e="⚠️" /></span>
+            <span><b>Gagal.</b> {{ session('galat') }}</span>
+        </div>
+    @endif
+
     {{-- Toolbar pencarian & filter peran --}}
     <div class="grid gap-3 rounded-ta border-[1.5px] border-ink bg-paper p-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -86,6 +100,7 @@
                             <th class="px-4 py-3 font-bold">Peran</th>
                             <th class="px-4 py-3 font-bold">Status</th>
                             <th class="px-4 py-3 font-bold">Terakhir Login</th>
+                            <th class="px-4 py-3 font-bold text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -115,6 +130,12 @@
                                 </td>
                                 <td class="px-4 py-3 text-xs text-muted">
                                     {{ $u->terakhir_login ? $u->terakhir_login->format('d M Y, H:i') : 'Belum pernah' }}
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <a href="{{ route('admin.akun.ubah', $u) }}"
+                                        class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-paper px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
+                                        Ubah
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach

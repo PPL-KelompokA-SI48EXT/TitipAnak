@@ -35,6 +35,14 @@
                     >
                         Ubah
                     </a>
+
+                    <button
+                        type="button"
+                        wire:click="konfirmasiHapus({{ $item->id }})"
+                        class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-coral px-3 py-1 text-xs font-semibold"
+                    >
+                        Hapus
+                    </button>
                 </div>
             </div>
 
@@ -61,4 +69,39 @@
             </p>
         </div>
     @endforelse
+    {{-- Modal konfirmasi hapus --}}
+@if ($pengumumanIdToDelete)
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div class="w-full max-w-lg rounded-ta border-[1.5px] border-ink bg-paper p-6">
+            <h2 class="text-2xl font-bold">
+                Hapus Pengumuman?
+            </h2>
+
+            <p class="mt-3 text-sm leading-relaxed text-muted">
+                Apakah kamu yakin ingin menghapus pengumuman ini?
+                Pengumuman yang dihapus tidak dapat dikembalikan.
+            </p>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button
+                    type="button"
+                    wire:click="batalHapus"
+                    class="rounded-ta border-[1.5px] border-ink bg-paper px-5 py-3 text-sm font-semibold"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="button"
+                    wire:click="hapus"
+                    wire:loading.attr="disabled"
+                    class="rounded-ta border-[1.5px] border-ink bg-coral px-5 py-3 text-sm font-semibold"
+                >
+                    <span wire:loading.remove wire:target="hapus">Ya, Hapus</span>
+                    <span wire:loading wire:target="hapus">Menghapus...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
 </div>

@@ -36,6 +36,7 @@
                     <th class="border-b-[1.5px] border-ink px-4 py-3">Nama Menu</th>
                     <th class="border-b-[1.5px] border-ink px-4 py-3">Deskripsi</th>
                     <th class="border-b-[1.5px] border-ink px-4 py-3">Dibuat Oleh</th>
+                    <th class="border-b-[1.5px] border-ink px-4 py-3">Aksi</th>
                 </tr>
             </thead>
 
@@ -72,10 +73,18 @@
                         <td class="whitespace-nowrap px-4 py-3">
                             {{ $menu->pembuat?->name ?? '-' }}
                         </td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <a
+                                href="{{ route('admin.menu-makan.ubah', $menu->id) }}"
+                                class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
+                            >
+                                Ubah
+                            </a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-4 py-10 text-center text-muted">
+                        <td colspan="7" class="px-4 py-10 text-center text-muted">
                             Belum ada menu makan yang dijadwalkan.
                         </td>
                     </tr>

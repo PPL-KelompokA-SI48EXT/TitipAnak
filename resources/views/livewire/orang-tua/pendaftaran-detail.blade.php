@@ -26,6 +26,13 @@
         </div>
     </div>
 
+    @if (session('sukses'))
+        <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-mint px-4 py-3 text-sm">
+            <x-ikon e="✅" />
+            <span><b>Berhasil.</b> {{ session('sukses') }}</span>
+        </div>
+    @endif
+
     @if ($alert)
         <div role="status" class="flex gap-3 rounded-ta border-[1.5px] border-ink px-4 py-3 text-sm {{ $alert[0] }}">
             <x-ikon :e="$alert[1]" />
@@ -78,7 +85,22 @@
                             <p class="text-xs text-muted">{{ $petunjuk[$kunci] }}</p>
                         </div>
 
-                        @if (! $syarat['lengkap'] && $kunci === 'penjemput' && $pendaftaran->anak && auth()->user()->can('kelola penjemput'))
+                        @if (! $syarat['lengkap'] && $kunci === 'anak' && auth()->user()->can('kelola data anak'))
+                            <a href="{{ route('orang-tua.anak.buat', $pendaftaran) }}"
+                                class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
+                                Tambah data anak
+                            </a>
+                        @elseif (! $syarat['lengkap'] && $kunci === 'kesehatan' && $pendaftaran->anak && auth()->user()->can('kelola data anak'))
+                            <a href="{{ route('orang-tua.catatan-kesehatan.buat', ['anak' => $pendaftaran->anak, 'dari' => 'pendaftaran']) }}"
+                                class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
+                                Isi catatan kesehatan
+                            </a>
+                        @elseif ($syarat['lengkap'] && $kunci === 'kesehatan' && $pendaftaran->anak && auth()->user()->can('kelola data anak'))
+                            <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $pendaftaran->anak, 'dari' => 'pendaftaran']) }}"
+                                class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
+                                Lihat catatan kesehatan
+                            </a>
+                        @elseif (! $syarat['lengkap'] && $kunci === 'penjemput' && $pendaftaran->anak && auth()->user()->can('kelola penjemput'))
                             <a href="{{ route('orang-tua.penjemput.index') }}"
                                 class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
                                 Tambah penjemput
@@ -97,7 +119,23 @@
     @endif
 
     <section aria-labelledby="rincian-heading" class="grid gap-4 rounded-ta border-[1.5px] border-ink bg-paper p-6">
-        <h2 id="rincian-heading" class="text-xl font-bold">Rincian</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="rincian-heading" class="text-xl font-bold">Rincian</h2>
+            @if ($pendaftaran->anak && auth()->user()?->can('kelola data anak'))
+                <div class="flex flex-wrap gap-2">
+                    @if ($pendaftaran->anak->catatanKesehatan)
+                        <a href="{{ route('orang-tua.catatan-kesehatan.detail', ['anak' => $pendaftaran->anak, 'dari' => 'pendaftaran']) }}"
+                            class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                            Lihat catatan kesehatan
+                        </a>
+                    @endif
+                    <a href="{{ route('orang-tua.anak.detail', $pendaftaran->anak) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream">
+                        Lihat detail anak
+                    </a>
+                </div>
+            @endif
+        </div>
 
         <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
             <div class="grid gap-0.5">
@@ -108,6 +146,20 @@
                 <dt class="text-muted">Nama anak</dt>
                 <dd class="font-semibold">{{ $pendaftaran->anak?->nama_lengkap ?? 'Belum diisi' }}</dd>
             </div>
+            @if ($pendaftaran->anak)
+                <div class="grid gap-0.5">
+                    <dt class="text-muted">Tanggal lahir</dt>
+                    <dd class="font-semibold">{{ $pendaftaran->anak->tanggal_lahir?->translatedFormat('d M Y') ?? '—' }}</dd>
+                </div>
+                <div class="grid gap-0.5">
+                    <dt class="text-muted">Jenis kelamin</dt>
+                    <dd class="font-semibold">{{ $pendaftaran->anak->labelJenisKelamin() }}</dd>
+                </div>
+                <div class="grid gap-0.5">
+                    <dt class="text-muted">Kelompok usia</dt>
+                    <dd class="font-semibold">{{ $pendaftaran->anak->kelompokUsia?->nama ?? 'Belum ditetapkan' }}</dd>
+                </div>
+            @endif
             <div class="grid gap-0.5">
                 <dt class="text-muted">Dibuat</dt>
                 <dd class="font-semibold">{{ $tanggal($pendaftaran->created_at) }}</dd>

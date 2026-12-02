@@ -82,26 +82,45 @@ class AppShellTest extends TestCase
     {
         $this->actingAs($this->akun('orang_tua'))
             ->get(route('dashboard'))
-            ->assertSee('Laporan Anak')
+            ->assertSee('Laporan Harian')
+            ->assertSee('Perkembangan Anak')
             ->assertSee('Data Anak')
             ->assertSee('Paket Layanan')
             ->assertDontSee('Presensi')
             ->assertDontSee('Akun Pengguna');
     }
 
-    public function test_jadwal_shift_punya_submenu_kelola_dan_lihat(): void
+    public function test_sidebar_dikelompokkan_per_kebiasaan_kerja_tiap_peran(): void
     {
         $this->actingAs($this->akun('admin'))
-            ->get(route('admin.jadwal-shift.buat'))
-            ->assertSee('Kelola Jadwal Shift')
-            ->assertSee('Lihat Jadwal Shift')
-            ->assertSee('open: true', false);
+            ->get(route('dashboard'))
+            ->assertSeeInOrder(['Pendaftaran &amp; Keuangan', 'Operasional Harian', 'Laporan', 'Data Master', 'Pengguna'], false)
+            ->assertDontSee('Catatan Anak')
+            ->assertDontSee('Anak Saya');
 
-        // Pengasuh tidak melihat submenu admin.
         $this->actingAs($this->akun('pengasuh'))
             ->get(route('dashboard'))
+            ->assertSeeInOrder(['Hari Ini', 'Presensi', 'Catatan Anak', 'Penjemputan', 'Jadwal &amp; Info'], false)
+            ->assertDontSee('Data Master');
+
+        $this->actingAs($this->akun('orang_tua'))
+            ->get(route('dashboard'))
+            ->assertSeeInOrder(['Anak Saya', 'Kabar Hari Ini', 'Pendaftaran &amp; Pembayaran', 'Penjemputan', 'Info &amp; Akun'], false)
+            ->assertDontSee('Operasional Harian');
+    }
+
+    public function test_item_menu_tetap_tersorot_di_halaman_tambah(): void
+    {
+        // Halaman "Tambah" tidak punya item sendiri lagi; item daftarnya yang tersorot.
+        $html = $this->actingAs($this->akun('admin'))
+            ->get(route('admin.jadwal-shift.buat'))
             ->assertDontSee('Kelola Jadwal Shift')
-            ->assertDontSee('Lihat Jadwal Shift');
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '#href="'.preg_quote(route('admin.jadwal-shift.index'), '#').'"\s+title="Jadwal Shift"\s+aria-current="page"#',
+            $html
+        );
     }
 
     public function test_sidebar_punya_tombol_ciutkan_menu(): void

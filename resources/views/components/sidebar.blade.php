@@ -21,10 +21,12 @@
     class="fixed inset-y-0 left-0 top-16 z-30 flex w-64 shrink-0 -translate-x-full flex-col border-r-[1.5px] border-ink bg-cream transition-all duration-200 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:translate-x-0"
     :class="[sidebarOpen ? 'translate-x-0' : '-translate-x-full', collapsed ? 'md:w-[4.5rem]' : 'md:w-64']">
 
-    <nav class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-5 overflow-y-auto overflow-x-hidden p-3">
+    <nav class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-y-auto overflow-x-hidden p-3">
         @foreach ($groups as $g)
             <div>
-                <div class="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted" :class="collapsed && 'md:hidden'">{{ $g['group'] }}</div>
+                @if ($g['group'])
+                    <div class="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted" :class="collapsed && 'md:hidden'">{{ $g['group'] }}</div>
+                @endif
                 {{-- Pemisah tipis saat sidebar diciutkan, menggantikan judul grup --}}
                 @unless ($loop->first)
                     <div class="mx-2 mb-2 hidden border-t border-ink/30" :class="collapsed && 'md:block'"></div>
@@ -37,7 +39,7 @@
                                 ->values();
                             $route = $item['route'] ?? null;
                             $ada = $route && Route::has($route);
-                            $aktif = $ada && request()->routeIs($route);
+                            $aktif = $ada && request()->routeIs($item['aktif'] ?? $route);
                             $anakAktif = $children->contains(fn ($c) => ($c['route'] ?? null) && Route::has($c['route']) && request()->routeIs($c['route']));
                         @endphp
                         <li>

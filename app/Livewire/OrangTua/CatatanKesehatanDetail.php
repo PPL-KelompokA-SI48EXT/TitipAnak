@@ -3,8 +3,10 @@
 namespace App\Livewire\OrangTua;
 
 use App\Models\Anak;
+use App\Models\CatatanKesehatan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -23,6 +25,11 @@ class CatatanKesehatanDetail extends Component
     /** Konteks halaman asal ('anak' atau 'pendaftaran' bila dibuka dari halaman tersebut). */
     #[Locked]
     public string $dari = '';
+
+    public bool $konfirmasiHapusTerbuka = false;
+
+    #[Locked]
+    public ?int $hapusCatatanId = null;
 
     public function mount(int $anak): void
     {
@@ -98,6 +105,50 @@ class CatatanKesehatanDetail extends Component
     {
         session()->flash('galat', 'Data anak sudah tidak tersedia.');
         $this->redirectRoute('orang-tua.catatan-kesehatan.index');
+    }
+
+    public function konfirmasiHapus(): void
+    {
+        abort_unless(auth()->user()?->can('kelola data anak'), 403);
+        $anak = $this->anakMilikSendiri($this->anakId);
+        abort_if($anak->catatanKesehatan === null, 404);
+
+        $this->konfirmasiHapusTerbuka = true;
+        $this->hapusCatatanId = $anak->catatanKesehatan->id;
+    }
+
+    public function batalHapus(): void
+    {
+        $this->konfirmasiHapusTerbuka = false;
+        $this->hapusCatatanId = null;
+    }
+
+    public function hapus(): void
+    {
+        abort_unless(auth()->user()?->can('kelola data anak'), 403);
+        abort_unless($this->konfirmasiHapusTerbuka && $this->hapusCatatanId !== null, 404);
+
+        $anak = DB::transaction(function (): Anak {
+            $anak = Anak::query()
+                ->where('orang_tua_id', auth()->id())
+                ->lockForUpdate()
+                ->findOrFail($this->anakId);
+
+            $catatan = CatatanKesehatan::query()
+                ->where('anak_id', $anak->id)
+                ->whereKey($this->hapusCatatanId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $catatan->delete();
+
+            return $anak;
+        });
+
+        $this->konfirmasiHapusTerbuka = false;
+        $this->hapusCatatanId = null;
+        session()->flash('sukses', "Catatan kesehatan {$anak->nama_lengkap} berhasil dihapus.");
+        $this->redirectRoute('orang-tua.catatan-kesehatan.detail', $anak);
     }
 
     public function render(): View

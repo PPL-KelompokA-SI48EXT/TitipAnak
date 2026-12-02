@@ -161,10 +161,16 @@
             </div>
 
             @if ($catatanKesehatan !== null)
-                <a href="{{ route('orang-tua.catatan-kesehatan.ubah', $anak) }}"
-                    class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
-                    Ubah catatan kesehatan
-                </a>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('orang-tua.catatan-kesehatan.ubah', $anak) }}"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                        Ubah catatan kesehatan
+                    </a>
+                    <button type="button" wire:click="konfirmasiHapus"
+                        class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-coral px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
+                        Hapus catatan kesehatan
+                    </button>
+                </div>
             @else
                 <a href="{{ route('orang-tua.catatan-kesehatan.buat', ['anak' => $anak, 'dari' => 'catatan-kesehatan-detail']) }}"
                     class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5">
@@ -228,4 +234,13 @@
             </div>
         @endif
     </section>
+
+    @if ($konfirmasiHapusTerbuka && $catatanKesehatan !== null)
+        <x-konfirmasi-hapus judul="Hapus catatan kesehatan?" tombol="Ya, hapus">
+            <p>Catatan kesehatan {{ $anak->nama_lengkap }} akan dihapus. Anda dapat mengisinya kembali setelah penghapusan.</p>
+            @if ($anak->pendaftaran?->status === 'menunggu_verifikasi')
+                <p class="mt-2">Pendaftaran akan kembali ke Draft sampai catatan kesehatan diisi lagi.</p>
+            @endif
+        </x-konfirmasi-hapus>
+    @endif
 </div>

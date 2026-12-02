@@ -85,6 +85,11 @@
                             aria-label="Ubah catatan kesehatan {{ $a->nama_lengkap }}">
                             Ubah catatan
                         </a>
+                        <button type="button" wire:click="konfirmasiHapus({{ $a->id }})"
+                            class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-coral px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
+                            aria-label="Hapus catatan kesehatan {{ $a->nama_lengkap }}">
+                            Hapus catatan
+                        </button>
                     @else
                         <a href="{{ route('orang-tua.catatan-kesehatan.buat', ['anak' => $a, 'dari' => 'catatan-kesehatan']) }}"
                             class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
@@ -147,4 +152,13 @@
             @endif
         </div>
     @endforelse
+
+    @if ($anakDihapus?->catatanKesehatan)
+        <x-konfirmasi-hapus judul="Hapus catatan kesehatan?" tombol="Ya, hapus">
+            <p>Catatan kesehatan {{ $anakDihapus->nama_lengkap }} akan dihapus. Anda dapat mengisinya kembali setelah penghapusan.</p>
+            @if ($anakDihapus->pendaftaran?->status === 'menunggu_verifikasi')
+                <p class="mt-2">Pendaftaran akan kembali ke Draft sampai catatan kesehatan diisi lagi.</p>
+            @endif
+        </x-konfirmasi-hapus>
+    @endif
 </div>

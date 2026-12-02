@@ -8,47 +8,48 @@ use App\Livewire\Admin\JadwalShiftIndex;
 use App\Livewire\Admin\JadwalShiftUbah;
 use App\Livewire\Admin\KelompokUsiaBuat;
 use App\Livewire\Admin\KelompokUsiaIndex;
+use App\Livewire\Admin\KelompokUsiaUbah;
+use App\Livewire\Admin\LaporanInsidenIndex as AdminLaporanInsidenIndex;
+use App\Livewire\Admin\LaporanPerkembanganIndex as AdminLaporanPerkembanganIndex;
+use App\Livewire\Admin\MenuMakanBuat;
+use App\Livewire\Admin\MenuMakanIndex;
+use App\Livewire\Admin\MenuMakanUbah;
 use App\Livewire\Admin\PaketLayananCreate;
 use App\Livewire\Admin\PaketLayananIndex;
 use App\Livewire\Admin\PendaftaranDetail as PendaftaranDetailAdmin;
 use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
+use App\Livewire\Admin\PengumumanBuat;
+use App\Livewire\Admin\PengumumanIndex;
+use App\Livewire\Admin\PengumumanUbah;
 use App\Livewire\Admin\RekapKehadiran;
 use App\Livewire\Admin\TagihanIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\OrangTua\AnakBuat;
+use App\Livewire\OrangTua\AnakDetail;
+use App\Livewire\OrangTua\AnakIndex;
+use App\Livewire\OrangTua\IzinPenjemputanIndex as IzinPenjemputanIndexOrangTua;
 use App\Livewire\OrangTua\JadwalAnak;
 use App\Livewire\OrangTua\KabarHariIni;
+use App\Livewire\OrangTua\LaporanAnakIndex;
+use App\Livewire\OrangTua\LaporanPerkembanganIndex;
 use App\Livewire\OrangTua\PaketLayananIndex as PaketLayananIndexOrangTua;
 use App\Livewire\OrangTua\PendaftaranBuat;
 use App\Livewire\OrangTua\PendaftaranDetail;
 use App\Livewire\OrangTua\PendaftaranIndex;
-use App\Livewire\OrangTua\IzinPenjemputanIndex as IzinPenjemputanIndexOrangTua;
+use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
 use App\Livewire\OrangTua\PenjemputIndex;
 use App\Livewire\OrangTua\TagihanIndex as TagihanIndexOrangTua;
+use App\Livewire\Pengasuh\IzinPenjemputanIndex as IzinPenjemputanIndexPengasuh;
 use App\Livewire\Pengasuh\JadwalKegiatanHarian;
 use App\Livewire\Pengasuh\JadwalSaya;
-use App\Livewire\Pengasuh\IzinPenjemputanIndex as IzinPenjemputanIndexPengasuh;
+use App\Livewire\Pengasuh\LaporanHarianIndex;
+use App\Livewire\Pengasuh\LaporanInsidenIndex;
+use App\Livewire\Pengasuh\MenuMakanHariIni;
+use App\Livewire\Pengasuh\PengumumanIndex as PengumumanIndexPengasuh;
+use App\Livewire\Pengasuh\PenilaianBulananIndex;
 use App\Livewire\Pengasuh\PenjemputIndex as PenjemputIndexPengasuh;
 use App\Livewire\Pengasuh\Presensi;
-use App\Livewire\Pengasuh\LaporanHarianIndex;
-use App\Livewire\OrangTua\LaporanAnakIndex;
-use App\Livewire\Pengasuh\LaporanInsidenIndex;
-use App\Livewire\Admin\LaporanInsidenIndex as AdminLaporanInsidenIndex;
-use App\Livewire\Pengasuh\PenilaianBulananIndex;
-use App\Livewire\OrangTua\LaporanPerkembanganIndex;
-use App\Livewire\Admin\LaporanPerkembanganIndex as AdminLaporanPerkembanganIndex;
 use Illuminate\Support\Facades\Route;
-use App\Livewire\Admin\KelompokUsiaUbah;
-use App\Livewire\Admin\MenuMakanBuat;
-use App\Livewire\Admin\MenuMakanIndex;
-use App\Livewire\Admin\MenuMakanUbah;
-use App\Livewire\Pengasuh\MenuMakanHariIni;
-use App\Livewire\Admin\PengumumanBuat;
-use App\Livewire\Admin\PengumumanIndex;
-use App\Livewire\Admin\PengumumanUbah;
-use App\Livewire\Pengasuh\PengumumanIndex as PengumumanIndexPengasuh;
-use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
-
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -98,18 +99,18 @@ Route::middleware(['web', 'auth'])->group(function () {
         });
 
     Route::middleware('permission:kelola pengumuman')
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('pengumuman', PengumumanIndex::class)
-            ->name('pengumuman.index');
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('pengumuman', PengumumanIndex::class)
+                ->name('pengumuman.index');
 
-        Route::get('pengumuman/buat', PengumumanBuat::class)
-            ->name('pengumuman.buat');
+            Route::get('pengumuman/buat', PengumumanBuat::class)
+                ->name('pengumuman.buat');
 
-        Route::get('pengumuman/{pengumuman}/ubah', PengumumanUbah::class)
-            ->whereNumber('pengumuman')
-            ->name('pengumuman.ubah');
+            Route::get('pengumuman/{pengumuman}/ubah', PengumumanUbah::class)
+                ->whereNumber('pengumuman')
+                ->name('pengumuman.ubah');
         });
 
     Route::middleware('permission:validasi izin penjemputan')
@@ -134,6 +135,10 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->prefix('orang-tua')
         ->name('orang-tua.')
         ->group(function () {
+            Route::get('anak', AnakIndex::class)->name('anak.index');
+            Route::get('anak/{anak}', AnakDetail::class)
+                ->whereNumber('anak')
+                ->name('anak.detail');
             Route::get('pendaftaran/{pendaftaran}/anak/buat', AnakBuat::class)
                 ->whereNumber('pendaftaran')
                 ->name('anak.buat');
@@ -188,40 +193,40 @@ Route::middleware(['web', 'auth'])->group(function () {
         });
 
     Route::middleware('permission:kelola master data')
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('kelompok-usia', KelompokUsiaIndex::class)
-            ->name('kelompok-usia.index');
-        Route::get('kelompok-usia/buat', KelompokUsiaBuat::class)
-            ->name('kelompok-usia.buat');
-        Route::get('kelompok-usia/{kelompokUsia}/ubah', KelompokUsiaUbah::class)
-            ->name('kelompok-usia.ubah');
-        Route::get('menu-makan/buat', MenuMakanBuat::class)
-            ->name('menu-makan.buat');
-        Route::get('menu-makan', MenuMakanIndex::class)
-            ->name('menu-makan.index');
-        Route::get('menu-makan/{menuMakan}/ubah', MenuMakanUbah::class)
-            ->name('menu-makan.ubah');
-    });
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('kelompok-usia', KelompokUsiaIndex::class)
+                ->name('kelompok-usia.index');
+            Route::get('kelompok-usia/buat', KelompokUsiaBuat::class)
+                ->name('kelompok-usia.buat');
+            Route::get('kelompok-usia/{kelompokUsia}/ubah', KelompokUsiaUbah::class)
+                ->name('kelompok-usia.ubah');
+            Route::get('menu-makan/buat', MenuMakanBuat::class)
+                ->name('menu-makan.buat');
+            Route::get('menu-makan', MenuMakanIndex::class)
+                ->name('menu-makan.index');
+            Route::get('menu-makan/{menuMakan}/ubah', MenuMakanUbah::class)
+                ->name('menu-makan.ubah');
+        });
 
     // Pengumuman untuk Pengasuh
-        Route::middleware('permission:lihat pengumuman pengasuh')
-            ->prefix('pengasuh')
-            ->name('pengasuh.')
-            ->group(function () {
-                Route::get('pengumuman', PengumumanIndexPengasuh::class)
-                    ->name('pengumuman.index');
-            });
+    Route::middleware('permission:lihat pengumuman pengasuh')
+        ->prefix('pengasuh')
+        ->name('pengasuh.')
+        ->group(function () {
+            Route::get('pengumuman', PengumumanIndexPengasuh::class)
+                ->name('pengumuman.index');
+        });
 
-        // Pengumuman untuk Orang Tua
-        Route::middleware('permission:lihat pengumuman orang tua')
-            ->prefix('orang-tua')
-            ->name('orang-tua.')
-            ->group(function () {
-                Route::get('pengumuman', PengumumanIndexOrangTua::class)
-                    ->name('pengumuman.index');
-            });
+    // Pengumuman untuk Orang Tua
+    Route::middleware('permission:lihat pengumuman orang tua')
+        ->prefix('orang-tua')
+        ->name('orang-tua.')
+        ->group(function () {
+            Route::get('pengumuman', PengumumanIndexOrangTua::class)
+                ->name('pengumuman.index');
+        });
     Route::middleware('permission:buat laporan harian')
         ->prefix('pengasuh')
         ->name('pengasuh.')

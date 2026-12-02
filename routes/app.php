@@ -37,6 +37,17 @@ use App\Livewire\Pengasuh\PenilaianBulananIndex;
 use App\Livewire\OrangTua\LaporanPerkembanganIndex;
 use App\Livewire\Admin\LaporanPerkembanganIndex as AdminLaporanPerkembanganIndex;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Admin\KelompokUsiaUbah;
+use App\Livewire\Admin\MenuMakanBuat;
+use App\Livewire\Admin\MenuMakanIndex;
+use App\Livewire\Admin\MenuMakanUbah;
+use App\Livewire\Pengasuh\MenuMakanHariIni;
+use App\Livewire\Admin\PengumumanBuat;
+use App\Livewire\Admin\PengumumanIndex;
+use App\Livewire\Admin\PengumumanUbah;
+use App\Livewire\Pengasuh\PengumumanIndex as PengumumanIndexPengasuh;
+use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
+
 
 // Halaman aplikasi yang membutuhkan login. Tambahkan route PBI baru di grup yang sesuai.
 Route::middleware(['web', 'auth'])->group(function () {
@@ -83,6 +94,21 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->name('admin.')
         ->group(function () {
             Route::get('tagihan', TagihanIndex::class)->name('tagihan.index');
+        });
+
+    Route::middleware('permission:kelola pengumuman')
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('pengumuman', PengumumanIndex::class)
+            ->name('pengumuman.index');
+
+        Route::get('pengumuman/buat', PengumumanBuat::class)
+            ->name('pengumuman.buat');
+
+        Route::get('pengumuman/{pengumuman}/ubah', PengumumanUbah::class)
+            ->whereNumber('pengumuman')
+            ->name('pengumuman.ubah');
         });
 
     Route::middleware('permission:validasi izin penjemputan')
@@ -138,6 +164,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->group(function () {
             Route::get('jadwal-saya', JadwalSaya::class)->name('jadwal-saya');
             Route::get('jadwal-kegiatan', JadwalKegiatanHarian::class)->name('jadwal-kegiatan');
+            Route::get('menu-makan-hari-ini', MenuMakanHariIni::class)->name('menu-makan-hari-ini');
         });
 
     Route::middleware('permission:presensi anak')
@@ -151,12 +178,40 @@ Route::middleware(['web', 'auth'])->group(function () {
         });
 
     Route::middleware('permission:kelola master data')
-        ->prefix('admin')
-        ->name('admin.')
-        ->group(function () {
-            Route::get('kelompok-usia', KelompokUsiaIndex::class)->name('kelompok-usia.index');
-            Route::get('kelompok-usia/buat', KelompokUsiaBuat::class)->name('kelompok-usia.buat');
-        });
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('kelompok-usia', KelompokUsiaIndex::class)
+            ->name('kelompok-usia.index');
+        Route::get('kelompok-usia/buat', KelompokUsiaBuat::class)
+            ->name('kelompok-usia.buat');
+        Route::get('kelompok-usia/{kelompokUsia}/ubah', KelompokUsiaUbah::class)
+            ->name('kelompok-usia.ubah');
+        Route::get('menu-makan/buat', MenuMakanBuat::class)
+            ->name('menu-makan.buat');
+        Route::get('menu-makan', MenuMakanIndex::class)
+            ->name('menu-makan.index');
+        Route::get('menu-makan/{menuMakan}/ubah', MenuMakanUbah::class)
+            ->name('menu-makan.ubah');
+    });
+
+    // Pengumuman untuk Pengasuh
+        Route::middleware('permission:lihat pengumuman pengasuh')
+            ->prefix('pengasuh')
+            ->name('pengasuh.')
+            ->group(function () {
+                Route::get('pengumuman', PengumumanIndexPengasuh::class)
+                    ->name('pengumuman.index');
+            });
+
+        // Pengumuman untuk Orang Tua
+        Route::middleware('permission:lihat pengumuman orang tua')
+            ->prefix('orang-tua')
+            ->name('orang-tua.')
+            ->group(function () {
+                Route::get('pengumuman', PengumumanIndexOrangTua::class)
+                    ->name('pengumuman.index');
+            });
     Route::middleware('permission:buat laporan harian')
         ->prefix('pengasuh')
         ->name('pengasuh.')

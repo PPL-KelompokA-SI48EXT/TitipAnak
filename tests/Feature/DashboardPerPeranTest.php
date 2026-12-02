@@ -7,6 +7,7 @@ use App\Models\JadwalShift;
 use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
 use App\Models\LaporanHarian;
+use App\Models\MenuMakan;
 use App\Models\Pengumuman;
 use App\Models\Tagihan;
 use App\Models\User;
@@ -323,6 +324,82 @@ class DashboardPerPeranTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Belum ada pengumuman dari daycare.');
+    }
+
+    private function pendaftaran(string $status): int
+    {
+        $paketId = DB::table('paket_layanan')->insertGetId(['nama' => 'Paket Harian', 'harga' => 500000, 'created_at' => now(), 'updated_at' => now()]);
+
+        return DB::table('pendaftaran')->insertGetId([
+            'orang_tua_id' => $this->ibu->id, 'paket_layanan_id' => $paketId, 'status' => $status,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    public function test_orang_tua_baru_diarahkan_mulai_pendaftaran(): void
+    {
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Selamat datang! Yuk daftarkan anak Anda')
+            ->assertSee(route('orang-tua.pendaftaran.buat'), false);
+    }
+
+    public function test_orang_tua_dengan_draft_diarahkan_melanjutkan_pendaftaran(): void
+    {
+        $id = $this->pendaftaran('draft');
+
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertSee('Lanjutkan pendaftaran Anda')
+            ->assertSee(route('orang-tua.pendaftaran.detail', $id), false)
+            ->assertDontSee('Selamat datang! Yuk daftarkan anak Anda');
+    }
+
+    public function test_orang_tua_menunggu_verifikasi_melihat_status(): void
+    {
+        $id = $this->pendaftaran('menunggu_verifikasi');
+
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertSee('Pendaftaran sedang diperiksa Admin')
+            ->assertSee(route('orang-tua.pendaftaran.detail', $id), false);
+    }
+
+    public function test_orang_tua_dengan_anak_aktif_tidak_melihat_panduan_pendaftaran(): void
+    {
+        $this->buatAnak('Aisyah Putri', $this->batita, 'aktif', $this->ibu);
+
+        $this->actingAs($this->ibu)
+            ->get(route('dashboard'))
+            ->assertDontSee('Selamat datang! Yuk daftarkan anak Anda')
+            ->assertDontSee('Lanjutkan pendaftaran Anda');
+    }
+
+    public function test_menu_makan_hari_ini_tampil_di_dashboard_dan_kabar_hari_ini(): void
+    {
+        $admin = User::factory()->create()->assignRole('admin');
+        foreach ([['sarapan', 'Bubur Ayam'], ['makan_siang', 'Nasi Tim Ikan']] as [$waktu, $nama]) {
+            MenuMakan::create(['tanggal' => today()->toDateString(), 'waktu_makan' => $waktu, 'nama_menu' => $nama, 'dibuat_oleh_id' => $admin->id]);
+        }
+        MenuMakan::create(['tanggal' => today()->addDay()->toDateString(), 'waktu_makan' => 'sarapan', 'nama_menu' => 'Menu Besok', 'dibuat_oleh_id' => $admin->id]);
+        $this->buatAnak('Aisyah Putri', $this->batita, 'aktif', $this->ibu);
+
+        foreach ([[$this->ibu, route('dashboard')], [$this->ibu, route('orang-tua.kabar-hari-ini')], [$this->siti, route('dashboard')]] as [$user, $url]) {
+            $this->actingAs($user)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('Menu makan hari ini')
+                ->assertSeeInOrder(['Sarapan', 'Bubur Ayam', 'Makan Siang', 'Nasi Tim Ikan', 'Camilan', 'Belum diisi'])
+                ->assertDontSee('Menu Besok');
+        }
+    }
+
+    public function test_menu_makan_kosong_menampilkan_pesan(): void
+    {
+        $this->actingAs($this->siti)
+            ->get(route('dashboard'))
+            ->assertSee('Menu makan hari ini belum diisi Admin.');
     }
 
     public function test_akun_tanpa_peran_melihat_pesan_bukan_error(): void

@@ -19,6 +19,18 @@
     }
 @endphp
 
+@if ($l = $data['langkahBerikut'])
+    {{-- Panduan langkah berikutnya untuk orang tua yang anaknya belum aktif --}}
+    <section class="flex flex-wrap items-center gap-4 rounded-ta border-[1.5px] border-ink px-5 py-4 {{ $l['warna'] }}" aria-labelledby="judul-langkah">
+        <span class="grid size-12 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-paper text-2xl" aria-hidden="true"><x-ikon :e="$l['ikon']" /></span>
+        <div class="min-w-0 flex-1">
+            <h2 id="judul-langkah" class="text-lg font-bold">{{ $l['judul'] }}</h2>
+            <p class="text-sm">{{ $l['teks'] }}</p>
+        </div>
+        <a href="{{ $l['tautan'] }}" class="inline-flex min-h-11 items-center rounded-ta border-[1.5px] border-ink bg-ink px-5 text-sm font-semibold text-paper transition hover:-translate-y-0.5">{{ $l['tombol'] }} →</a>
+    </section>
+@endif
+
 @if ($insiden = $data['insidenBaru'])
     <section class="flex flex-wrap items-center justify-between gap-3 rounded-ta border-[1.5px] border-ink bg-coral/35 px-4 py-3">
         <div>
@@ -150,4 +162,7 @@
     </div>
 @endif
 
-<x-dashboard.pengumuman :pengumuman="$data['pengumuman']" :semua="route('orang-tua.pengumuman.index')" />
+<div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+    <x-dashboard.menu-makan :menu="$data['menuMakan']" />
+    <x-dashboard.pengumuman :pengumuman="$data['pengumuman']" :semua="route('orang-tua.pengumuman.index')" />
+</div>

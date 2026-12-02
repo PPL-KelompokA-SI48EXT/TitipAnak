@@ -89,6 +89,7 @@
             </section>
         @endif
 
+        <x-dashboard.menu-makan :menu="$data['menuMakan']" :semua="route('pengasuh.menu-makan-hari-ini')" />
         <x-dashboard.pengumuman :pengumuman="$data['pengumuman']" :semua="route('pengasuh.pengumuman.index')" />
     </div>
 </div>

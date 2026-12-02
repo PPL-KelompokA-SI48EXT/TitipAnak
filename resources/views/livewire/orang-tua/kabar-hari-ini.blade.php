@@ -115,4 +115,8 @@
     @empty
         <p class="rounded-ta border-[1.5px] border-ink bg-cream p-5">Belum ada anak yang aktif. Kabar akan muncul setelah pendaftaran anak disetujui.</p>
     @endforelse
+
+    @if ($kabar->isNotEmpty())
+        <x-dashboard.menu-makan :menu="$menuMakan" />
+    @endif
 </div>

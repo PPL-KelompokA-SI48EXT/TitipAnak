@@ -10,6 +10,7 @@ use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
 use App\Models\LampiranLaporan;
 use App\Models\LaporanHarian;
+use App\Models\MenuMakan;
 use App\Models\Pendaftaran;
 use App\Models\Pengumuman;
 use App\Models\Tagihan;
@@ -153,6 +154,7 @@ class Dashboard extends Component
             'pulang' => $daftarAnak->where('status', 'pulang')->count(),
             'perKelompok' => $perKelompok,
             'pengumuman' => $this->pengumumanTerbaru('lihat pengumuman pengasuh'),
+            'menuMakan' => self::menuMakanHariIni(),
         ];
     }
 
@@ -165,7 +167,7 @@ class Dashboard extends Component
         $anak = Anak::query()->where('orang_tua_id', $user->id)->where('status', 'aktif')->with('kelompokUsia:id,nama')->orderBy('nama_lengkap')->get();
         $kehadiran = Kehadiran::query()->whereIn('anak_id', $anak->modelKeys())->padaTanggal($hariIni)->get()->keyBy('anak_id');
 
-        $pendaftaran = Pendaftaran::query()->where('orang_tua_id', $user->id)->get(['id', 'status']);
+        $pendaftaran = Pendaftaran::query()->where('orang_tua_id', $user->id)->latest('id')->get(['id', 'status']);
         $tagihan = Tagihan::query()
             ->whereIn('pendaftaran_id', $pendaftaran->modelKeys())
             ->where('status', 'belum_lunas')
@@ -185,6 +187,7 @@ class Dashboard extends Component
         }
 
         return [
+            'langkahBerikut' => $this->langkahBerikut($anak, $pendaftaran, $tagihan),
             'insidenBaru' => $insidenBaru,
             'anak' => $anak->map(fn (Anak $a) => [
                 'anak' => $a,
@@ -202,7 +205,59 @@ class Dashboard extends Component
             'laporanTerbaru' => $bolehLaporan ? $this->laporanTerbaru($anak, $hariIni) : collect(),
             'fotoTerbaru' => $bolehLaporan ? $this->fotoTerbaru($anak, $hariIni) : collect(),
             'pengumuman' => $this->pengumumanTerbaru('lihat pengumuman orang tua'),
+            'menuMakan' => self::menuMakanHariIni(),
         ];
+    }
+
+    /**
+     * Panduan untuk orang tua yang anaknya belum aktif: apa langkah berikutnya di alur pendaftaran.
+     * Null bila sudah ada anak aktif (dashboard biasa sudah cukup).
+     *
+     * @return array{ikon: string, judul: string, teks: string, tombol: string, tautan: string, warna: string}|null
+     */
+    private function langkahBerikut(Collection $anak, Collection $pendaftaran, Collection $tagihan): ?array
+    {
+        if ($anak->isNotEmpty()) {
+            return null;
+        }
+
+        $draft = $pendaftaran->firstWhere('status', 'draft');
+        $menunggu = $pendaftaran->firstWhere('status', 'menunggu_verifikasi');
+        $disetujui = $pendaftaran->firstWhere('status', 'disetujui');
+
+        return match (true) {
+            $draft !== null => [
+                'ikon' => '📝', 'judul' => 'Lanjutkan pendaftaran Anda', 'warna' => 'bg-yellow',
+                'teks' => 'Pendaftaran masih Draft. Lengkapi data anak, catatan kesehatan, dan penjemput, lalu ajukan agar bisa diverifikasi Admin.',
+                'tombol' => 'Lanjutkan pendaftaran', 'tautan' => route('orang-tua.pendaftaran.detail', $draft->id),
+            ],
+            $disetujui !== null && $tagihan->isNotEmpty() => [
+                'ikon' => '💳', 'judul' => 'Pendaftaran disetujui, selesaikan pembayaran', 'warna' => 'bg-mint',
+                'teks' => 'Unggah bukti pembayaran tagihan Anda. Setelah diverifikasi, anak bisa mulai dititipkan.',
+                'tombol' => 'Bayar tagihan', 'tautan' => route('orang-tua.tagihan.index'),
+            ],
+            $menunggu !== null => [
+                'ikon' => '⏳', 'judul' => 'Pendaftaran sedang diperiksa Admin', 'warna' => 'bg-blue',
+                'teks' => 'Kami akan memverifikasi data Anda. Pantau statusnya di halaman pendaftaran.',
+                'tombol' => 'Lihat status', 'tautan' => route('orang-tua.pendaftaran.detail', $menunggu->id),
+            ],
+            $pendaftaran->isEmpty() => [
+                'ikon' => '👪', 'judul' => 'Selamat datang! Yuk daftarkan anak Anda', 'warna' => 'bg-yellow',
+                'teks' => 'Pilih paket layanan, isi data anak, lalu ajukan pendaftaran. Hanya beberapa menit.',
+                'tombol' => 'Mulai pendaftaran', 'tautan' => route('orang-tua.pendaftaran.buat'),
+            ],
+            default => null,
+        };
+    }
+
+    /**
+     * Menu makan hari ini dari PBI-06, dikelompokkan per waktu makan (sarapan, makan_siang, camilan).
+     *
+     * @return Collection<string, MenuMakan>
+     */
+    public static function menuMakanHariIni(): Collection
+    {
+        return MenuMakan::query()->whereDate('tanggal', today())->get()->keyBy('waktu_makan');
     }
 
     /**

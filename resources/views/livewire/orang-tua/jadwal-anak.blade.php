@@ -73,6 +73,9 @@
                                     @if ($g->catatan)
                                         <p class="mt-1 text-sm text-muted">{{ $g->catatan }}</p>
                                     @endif
+                                    @if ($menuKegiatan = \App\Support\MenuHarian::untukKegiatan($menuMakan, $g))
+                                        <p class="mt-1 flex items-start gap-1.5 text-sm"><x-ikon e="🍽️" /> <span>Menu: <b>{{ $menuKegiatan->nama_menu }}</b>@if ($menuKegiatan->deskripsi) <span class="text-muted">· {{ $menuKegiatan->deskripsi }}</span>@endif</span></p>
+                                    @endif
                                 </div>
                             </li>
                         @endforeach
@@ -86,4 +89,8 @@
             <p class="mt-1 text-sm text-muted">Jadwal akan muncul di sini setelah pendaftaran anak Anda disetujui dan anak ditempatkan di sebuah kelompok usia.</p>
         </div>
     @endforelse
+
+    @if ($anak->isNotEmpty())
+        <x-dashboard.menu-makan :menu="$menuMakan" />
+    @endif
 </div>

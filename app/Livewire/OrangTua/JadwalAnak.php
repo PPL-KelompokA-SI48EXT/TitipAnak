@@ -5,6 +5,7 @@ namespace App\Livewire\OrangTua;
 use App\Models\Anak;
 use App\Models\JadwalKegiatan;
 use App\Models\JadwalShift;
+use App\Support\MenuHarian;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -40,6 +41,7 @@ class JadwalAnak extends Component
             'pengasuh' => JadwalShift::bertugasUntukKelompok($kelompokIds, $hariIni),
             'kegiatan' => JadwalKegiatan::harianUntukKelompok($kelompokIds, $hariIni),
             'hariList' => JadwalShift::HARI,
+            'menuMakan' => MenuHarian::pada($hariIni),
         ]);
     }
 }

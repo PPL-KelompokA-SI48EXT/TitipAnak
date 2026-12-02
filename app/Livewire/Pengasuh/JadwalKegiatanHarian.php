@@ -4,6 +4,7 @@ namespace App\Livewire\Pengasuh;
 
 use App\Models\JadwalKegiatan;
 use App\Models\JadwalShift;
+use App\Support\MenuHarian;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -26,6 +27,7 @@ class JadwalKegiatanHarian extends Component
             'sekarang' => now()->format('H:i:s'),
             'kegiatan' => JadwalKegiatan::harianUntukPengasuh($pengasuh, $hariIni),
             'hariList' => JadwalShift::HARI,
+            'menuMakan' => MenuHarian::pada($hariIni),
         ]);
     }
 }

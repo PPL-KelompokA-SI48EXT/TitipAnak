@@ -10,10 +10,10 @@ use App\Models\Kehadiran;
 use App\Models\KelompokUsia;
 use App\Models\LampiranLaporan;
 use App\Models\LaporanHarian;
-use App\Models\MenuMakan;
 use App\Models\Pendaftaran;
 use App\Models\Pengumuman;
 use App\Models\Tagihan;
+use App\Support\MenuHarian;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -154,7 +154,7 @@ class Dashboard extends Component
             'pulang' => $daftarAnak->where('status', 'pulang')->count(),
             'perKelompok' => $perKelompok,
             'pengumuman' => $this->pengumumanTerbaru('lihat pengumuman pengasuh'),
-            'menuMakan' => self::menuMakanHariIni(),
+            'menuMakan' => MenuHarian::pada(),
         ];
     }
 
@@ -205,7 +205,7 @@ class Dashboard extends Component
             'laporanTerbaru' => $bolehLaporan ? $this->laporanTerbaru($anak, $hariIni) : collect(),
             'fotoTerbaru' => $bolehLaporan ? $this->fotoTerbaru($anak, $hariIni) : collect(),
             'pengumuman' => $this->pengumumanTerbaru('lihat pengumuman orang tua'),
-            'menuMakan' => self::menuMakanHariIni(),
+            'menuMakan' => MenuHarian::pada(),
         ];
     }
 
@@ -248,16 +248,6 @@ class Dashboard extends Component
             ],
             default => null,
         };
-    }
-
-    /**
-     * Menu makan hari ini dari PBI-06, dikelompokkan per waktu makan (sarapan, makan_siang, camilan).
-     *
-     * @return Collection<string, MenuMakan>
-     */
-    public static function menuMakanHariIni(): Collection
-    {
-        return MenuMakan::query()->whereDate('tanggal', today())->get()->keyBy('waktu_makan');
     }
 
     /**

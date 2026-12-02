@@ -2,12 +2,12 @@
 
 namespace App\Livewire\OrangTua;
 
-use App\Livewire\Dashboard;
 use App\Models\Anak;
 use App\Models\JadwalKegiatan;
 use App\Models\JadwalShift;
 use App\Models\KabarAnak;
 use App\Models\Kehadiran;
+use App\Support\MenuHarian;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -129,7 +129,7 @@ class KabarHariIni extends Component
             'hariIni' => $hariIni,
             'hariList' => JadwalShift::HARI,
             'ikonKondisi' => self::IKON_KONDISI,
-            'menuMakan' => $kabar->isNotEmpty() ? Dashboard::menuMakanHariIni() : collect(),
+            'menuMakan' => $kabar->isNotEmpty() ? MenuHarian::pada() : collect(),
         ]);
     }
 }

@@ -19,7 +19,7 @@
     </div>
 
     <div role="note" class="flex gap-3 rounded-ta border-[1.5px] border-ink bg-blue px-4 py-3 text-sm">
-        <span aria-hidden="true">ℹ️</span>
+        <x-ikon e="ℹ️" />
         <span><b>Kelompok usia belum perlu dipilih.</b> Admin akan menetapkan kelompok usia anak saat pendaftaran diverifikasi.</span>
     </div>
 

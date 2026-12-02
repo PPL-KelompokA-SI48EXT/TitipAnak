@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,14 +35,33 @@ class Anak extends Model
         return $this->belongsTo(Pendaftaran::class);
     }
 
+    public function orangTua(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'orang_tua_id');
+    }
+
+    /** Anak aktif di kelompok usia yang dipegang pengasuh pada tanggal itu (berdasarkan shift hari itu). */
+    public function scopeDiasuhOleh(Builder $query, User $pengasuh, CarbonInterface $tanggal): void
+    {
+        $query->where('status', 'aktif')->whereIn(
+            'kelompok_usia_id',
+            JadwalShift::query()->milik($pengasuh)->padaTanggal($tanggal)->select('kelompok_usia_id')
+        );
+    }
+
+    public function kehadiran(): HasMany
+    {
+        return $this->hasMany(Kehadiran::class);
+    }
+
     public function penjemputTerdaftar(): HasMany
     {
         return $this->hasMany(PenjemputTerdaftar::class);
     }
 
-    public function orangTua(): BelongsTo
+    public function izinPenjemputan(): HasMany
     {
-        return $this->belongsTo(User::class, 'orang_tua_id');
+        return $this->hasMany(IzinPenjemputan::class);
     }
 
     public function kelompokUsia(): BelongsTo
@@ -51,5 +72,20 @@ class Anak extends Model
     public function labelJenisKelamin(): string
     {
         return self::JENIS_KELAMIN[$this->jenis_kelamin] ?? $this->jenis_kelamin;
+    }
+
+    public function laporanHarian(): HasMany
+    {
+        return $this->hasMany(LaporanHarian::class);
+    }
+
+    public function laporanInsiden(): HasMany
+    {
+        return $this->hasMany(LaporanInsiden::class);
+    }
+
+    public function laporanPerkembangan(): HasMany
+    {
+        return $this->hasMany(LaporanPerkembangan::class);
     }
 }

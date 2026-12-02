@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,5 +22,10 @@ class PenjemputTerdaftar extends Model
     public function anak(): BelongsTo
     {
         return $this->belongsTo(Anak::class);
+    }
+
+    public function scopeAktif(Builder $query): void
+    {
+        $query->where('aktif', true);
     }
 }

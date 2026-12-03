@@ -1,0 +1,134 @@
+list report slack
+
+Raihan
+
+=== SUDAH DIKIRIM ===
+
+1. /report kita sudah melakukan diskusi part 2 dengan bahasan diskusi PBI, video presentasi, dan juga development | kita akan memperbaiki dan improve PBI yang sudah ada | tidak ada blockers
+
+2. /report kita sudah memperbaiki dan improve PBI yang sudah ada | kita akan membuat PPT presentasi PBI | tidak ada blockers
+
+3. /report kita sudah membuat PPT presentasi PBI | kita akan melakukan edit video presentasi PBI | tidak ada blockers
+
+4. /report kita sudah melakukan edit dan mengumpulkan tugas video presentasi PBI | kita akan instalasi laravel dan package-package yang dibutuhkan seperti laravel spatie dan livewire | tidak ada blockers
+
+5. /report kita sudah instalasi laravel dan package-package yang dibutuhkan seperti laravel spatie dan livewire | kita akan setup repositori github | tidak ada blockers
+
+6. /report kita sudah setup repositori github | kita akan setup database | tidak ada blockers
+
+7. /report kita sudah setup database | kita akan buat design system/guideline frontend | tidak ada blockers
+
+8. /report kita sudah buat design system/guideline frontend | kita akan memasukan pbi pbi ke backlog jira | tidak ada blockers
+
+9. /report kita sudah memasukan pbi pbi ke backlog jira | kita akan mulai coding task masing-masing | tidak ada blockers
+
+
+=== UPCOMING (khusus task Jira Raihan, update progress Senin-Sabtu, 19 Nov - 15 Des 2026) ===
+Catatan: ini rencana, sesuaikan kalau progres di lapangan berbeda. Semua story PBI-14, 15, dan 16 sudah Done di Jira, jadi sisa pekerjaan tinggal melengkapi dashboard PBI-20 (menunggu fitur anggota lain), testing, dan persiapan demo. 16-31 Des dipakai sebagai cadangan waktu.
+
+--- Minggu 05 Nov ---
+
+[Kamis, 5 Nov]
+10. /report saya sudah mengerjakan PK4-102 (membuat jadwal shift pengasuh) dan PK4-103 (melihat jadwal shift dengan pencarian, filter, dan kalender) | saya akan mengerjakan PK4-104: tampilan form ubah jadwal shift jika ada pergantian pengasuh | tidak ada blockers
+
+ 
+
+[Rabu, 11 Nov] (TERKIRIM 11 Nov)
+11. /report saya sudah mengerjakan PK4-104: tampilan form ubah jadwal shift jika ada pergantian pengasuh | saya akan mengerjakan PK4-104: logika update jadwal shift dan penggantian pengasuh di backend | tidak ada blockers
+
+[Kamis, 12 Nov] (TERKIRIM 12 Nov)
+12. /report saya sudah mengerjakan PK4-104: logika update jadwal shift dan penggantian pengasuh di backend | saya akan mengerjakan PK4-104: validasi bentrok jadwal saat pengasuh diganti | tidak ada blockers
+
+[Jumat, 13 Nov] (TERKIRIM 13 Nov)
+13. /report saya sudah mengerjakan PK4-104: validasi bentrok jadwal saat pengasuh diganti | saya akan mengerjakan PK4-105: tombol dan dialog konfirmasi hapus jadwal shift | tidak ada blockers
+
+[Sabtu, 14 Nov] (TERKIRIM 14 Nov)
+14. /report saya sudah mengerjakan PK4-105: tombol dan dialog konfirmasi hapus jadwal shift | saya akan mengerjakan PK4-105: logika hapus jadwal shift yang tidak berlaku di backend | tidak ada blockers
+
+--- Minggu 16 Nov ---
+
+[Senin, 16 Nov] (TERKIRIM 16 Nov)
+15. /report saya sudah mengerjakan PK4-105: logika hapus jadwal shift yang tidak berlaku di backend | saya akan mengerjakan PK4-106: query jadwal shift milik pengasuh yang login (kelompok usia dan anak tanggung jawab hari ini) | tidak ada blockers
+
+[Selasa, 17 Nov] (TERKIRIM 17 Nov)
+16. /report saya sudah mengerjakan PK4-106: query jadwal shift milik pengasuh yang login (kelompok usia dan anak tanggung jawab hari ini) | saya akan mengerjakan PK4-106: halaman UI jadwal shift saya untuk pengasuh | tidak ada blockers
+
+[Rabu, 18 Nov] (TERKIRIM 18 Nov)
+17. /report saya sudah mengerjakan PK4-106: halaman UI jadwal shift saya untuk pengasuh | saya akan mengerjakan PK4-107: model jadwal kegiatan | tidak ada blockers
+
+[Kamis, 19 Nov] (TERKIRIM 19 Nov)
+18. /report saya sudah mengerjakan PK4-107 sampai PK4-118 (PBI-15 jadwal kegiatan dan PBI-16 presensi, termasuk testing dan integration testing), PK4-143 (landing page untuk orang tua), PK4-144 (jadwal kegiatan dan pengasuh untuk orang tua), PK4-145 (kabar hari ini untuk orang tua), dan PK4-140 (dashboard Admin) | saya akan mengerjakan PK4-141: audit data dashboard Pengasuh dan menyiapkan tempat pengumuman | blocker: pengumuman (PBI-07) dan laporan serta foto (PBI-18) dari anggota lain belum selesai, jadi sementara ditandai "segera hadir"
+
+[Jumat, 20 Nov] (TERKIRIM 20 Nov)
+19. /report saya sudah mengerjakan PK4-141: audit data dashboard Pengasuh dan menyiapkan tempat pengumuman | saya akan mengerjakan PK4-141: tampilan pengumuman dari Admin di dashboard Pengasuh | blocker: pengumuman (PBI-07) dan laporan serta foto (PBI-18) dari anggota lain belum selesai, jadi sementara ditandai "segera hadir"
+
+[Sabtu, 21 Nov] (TERKIRIM 21 Nov)
+20. /report saya sudah mengerjakan PK4-141: tampilan pengumuman dari Admin di dashboard Pengasuh | saya akan mengerjakan PK4-141: tes dashboard Pengasuh (jadwal shift, daftar anak, status masuk dan keluar, pengumuman) | tidak ada blockers
+
+--- Minggu 23 Nov ---
+
+[Senin, 23 Nov] (TERKIRIM 23 Nov)
+21. /report saya sudah mengerjakan PK4-141: tes dashboard Pengasuh (jadwal shift, daftar anak, status masuk dan keluar, pengumuman) | saya akan mengerjakan PK4-142: kartu laporan harian terbaru anak di dashboard Orang Tua | blocker: pengumuman (PBI-07) dan laporan serta foto (PBI-18) dari anggota lain belum selesai, jadi sementara ditandai "segera hadir"
+
+[Selasa, 24 Nov] (TERKIRIM 25 Nov)
+22. /report saya sudah mengerjakan PK4-142: kartu laporan harian terbaru anak di dashboard Orang Tua | saya akan mengerjakan PK4-142: kartu foto kegiatan terbaru di dashboard Orang Tua | blocker: pengumuman (PBI-07) dan laporan serta foto (PBI-18) dari anggota lain belum selesai, jadi sementara ditandai "segera hadir"
+
+[Rabu, 25 Nov] (TERKIRIM 26 Nov)
+23. /report saya sudah mengerjakan PK4-142: kartu foto kegiatan terbaru di dashboard Orang Tua | saya akan mengerjakan PK4-142: kartu pengumuman di dashboard Orang Tua | blocker: pengumuman (PBI-07) dan laporan serta foto (PBI-18) dari anggota lain belum selesai, jadi sementara ditandai "segera hadir"
+
+[Kamis, 26 Nov] (TERKIRIM 27 Nov)
+24. /report saya sudah mengerjakan PK4-142: kartu pengumuman di dashboard Orang Tua | saya akan mengerjakan PK4-142: tes dashboard Orang Tua (pendaftaran, tagihan, laporan, foto, pengumuman) | tidak ada blockers
+
+[Jumat, 27 Nov] (TERKIRIM 28 Nov)
+25. /report saya sudah mengerjakan PK4-142: tes dashboard Orang Tua (pendaftaran, tagihan, laporan, foto, pengumuman) | saya akan mengerjakan menarik perubahan terbaru dari main, menyelesaikan konflik, dan menjalankan seluruh tes | tidak ada blockers
+
+[Sabtu, 28 Nov] (TERKIRIM 30 Nov)
+26. /report saya sudah mengerjakan menarik perubahan terbaru dari main, menyelesaikan konflik, dan menjalankan seluruh tes | saya akan mengerjakan testing ulang PBI-14 (jadwal shift) setelah fitur anggota lain masuk | tidak ada blockers
+
+--- Minggu 30 Nov ---
+
+[Senin, 30 Nov] (TERKIRIM 1 Des)
+27. /report saya sudah mengerjakan testing ulang PBI-14 (jadwal shift) setelah fitur anggota lain masuk | saya akan mengerjakan testing ulang PBI-15 (jadwal kegiatan dan jadwal anak untuk orang tua) | tidak ada blockers
+
+[Selasa, 1 Des] (TERKIRIM 2 Des)
+28. /report saya sudah mengerjakan testing ulang PBI-15 (jadwal kegiatan dan jadwal anak untuk orang tua) | saya akan mengerjakan testing ulang PBI-16 (presensi, rekap kehadiran, dan kabar hari ini) | tidak ada blockers
+
+[Rabu, 2 Des]
+29. /report saya sudah mengerjakan testing ulang PBI-16 (presensi, rekap kehadiran, dan kabar hari ini) | saya akan mengerjakan testing dashboard Admin, Pengasuh, dan Orang Tua (PBI-20) | tidak ada blockers
+
+[Kamis, 3 Des]
+30. /report saya sudah mengerjakan testing dashboard Admin, Pengasuh, dan Orang Tua (PBI-20) | saya akan mengerjakan integration testing lintas PBI (pendaftaran, data anak, jadwal shift, presensi, dan tagihan) | tidak ada blockers
+
+[Jumat, 4 Des]
+31. /report saya sudah mengerjakan integration testing lintas PBI (pendaftaran, data anak, jadwal shift, presensi, dan tagihan) | saya akan mengerjakan perbaikan bug hasil integration testing | tidak ada blockers
+
+[Sabtu, 5 Des]
+32. /report saya sudah mengerjakan perbaikan bug hasil integration testing | saya akan mengerjakan pengecekan hak akses menu dan halaman untuk tiap peran | tidak ada blockers
+
+--- Minggu 07 Des ---
+
+[Senin, 7 Des]
+33. /report saya sudah mengerjakan pengecekan hak akses menu dan halaman untuk tiap peran | saya akan mengerjakan penyempurnaan tampilan (UI polish dan responsif) halaman PBI-14, 15, dan 16 | tidak ada blockers
+
+[Selasa, 8 Des]
+34. /report saya sudah mengerjakan penyempurnaan tampilan (UI polish dan responsif) halaman PBI-14, 15, dan 16 | saya akan mengerjakan penyempurnaan tampilan (UI polish dan responsif) dashboard dan Kabar Hari Ini | tidak ada blockers
+
+[Rabu, 9 Des]
+35. /report saya sudah mengerjakan penyempurnaan tampilan (UI polish dan responsif) dashboard dan Kabar Hari Ini | saya akan mengerjakan persiapan data demo (seeder) dan skenario demo | tidak ada blockers
+
+[Kamis, 10 Des]
+36. /report saya sudah mengerjakan persiapan data demo (seeder) dan skenario demo | saya akan mengerjakan uji coba alur demo | tidak ada blockers
+
+[Jumat, 11 Des]
+37. /report saya sudah mengerjakan uji coba alur demo | saya akan mengerjakan perbaikan hasil uji coba alur demo | tidak ada blockers
+
+[Sabtu, 12 Des]
+38. /report saya sudah mengerjakan perbaikan hasil uji coba alur demo | saya akan mengerjakan update dokumentasi README | tidak ada blockers
+
+--- Minggu 14 Des ---
+
+[Senin, 14 Des]
+39. /report saya sudah mengerjakan update dokumentasi README | saya akan mengerjakan cek ulang task Jira dan kelengkapan seluruh PBI | tidak ada blockers
+
+[Selasa, 15 Des]
+40. /report saya sudah mengerjakan cek ulang task Jira dan kelengkapan seluruh PBI | saya akan mengerjakan finalisasi dan pengecekan akhir seluruh fitur | tidak ada blockers

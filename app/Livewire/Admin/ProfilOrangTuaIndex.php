@@ -23,6 +23,8 @@ class ProfilOrangTuaIndex extends Component
     #[Url(except: '')]
     public string $status = '';
 
+    public ?int $hapusId = null;
+
     public function updated(string $name): void
     {
         if (in_array($name, ['q', 'status'], true)) {
@@ -40,6 +42,52 @@ class ProfilOrangTuaIndex extends Component
     {
         $this->reset('q', 'status');
         $this->resetPage();
+    }
+
+    public function konfirmasiHapus(int $penggunaId): void
+    {
+        $profil = ProfilOrangTua::with('pengguna:id,aktif')->find($penggunaId);
+        if (! $profil) {
+            return;
+        }
+
+        if ($profil->pengguna?->aktif) {
+            session()->flash('galat', 'Hanya profil orang tua yang akunnya nonaktif yang dapat dihapus.');
+
+            return;
+        }
+
+        $this->hapusId = $profil->pengguna_id;
+    }
+
+    public function batalHapus(): void
+    {
+        $this->hapusId = null;
+    }
+
+    public function hapus(): void
+    {
+        abort_unless(auth()->user()?->can('kelola akun'), 403);
+
+        $profil = $this->hapusId ? ProfilOrangTua::with('pengguna:id,aktif')->find($this->hapusId) : null;
+        $this->batalHapus();
+
+        if (! $profil) {
+            session()->flash('sukses', 'Profil orang tua sudah tidak ada.');
+
+            return;
+        }
+
+        if ($profil->pengguna?->aktif) {
+            session()->flash('galat', 'Hanya profil orang tua yang akunnya nonaktif yang dapat dihapus.');
+
+            return;
+        }
+
+        $nama = $profil->nama_lengkap;
+        $profil->delete();
+
+        session()->flash('sukses', "Profil orang tua {$nama} berhasil dihapus.");
     }
 
     public function render(): View
@@ -74,6 +122,7 @@ class ProfilOrangTuaIndex extends Component
             'total' => $total,
             'totalAktif' => $totalAktif,
             'statusAktif' => $statusValid,
+            'hapusProfil' => $this->hapusId ? ProfilOrangTua::with('pengguna:id,email')->find($this->hapusId) : null,
         ]);
     }
 }

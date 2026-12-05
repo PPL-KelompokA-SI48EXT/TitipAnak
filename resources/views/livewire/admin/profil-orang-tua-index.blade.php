@@ -130,10 +130,19 @@
                                     @endif
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-right">
-                                    <a href="{{ route('admin.profil-orang-tua.ubah', $item) }}"
-                                        class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-paper px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
-                                        Ubah
-                                    </a>
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('admin.profil-orang-tua.ubah', $item) }}"
+                                            class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-paper px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
+                                            Ubah
+                                        </a>
+                                        @if (! $item->pengguna?->aktif)
+                                            <button type="button" wire:click="konfirmasiHapus({{ $item->pengguna_id }})"
+                                                aria-label="Hapus profil {{ $item->nama_lengkap }}"
+                                                class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-coral px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5">
+                                                Hapus
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -172,4 +181,16 @@
             </div>
         @endif
     </div>
+
+    @if ($hapusProfil)
+        <x-konfirmasi-hapus judul="Hapus profil orang tua?" tombol="Ya, hapus">
+            <p>
+                Profil orang tua <b>{{ $hapusProfil->nama_lengkap }}</b>
+                @if ($hapusProfil->pengguna?->email)
+                    (<code>{{ $hapusProfil->pengguna->email }}</code>)
+                @endif
+                akan dihapus dari daftar profil orang tua.
+            </p>
+        </x-konfirmasi-hapus>
+    @endif
 </div>

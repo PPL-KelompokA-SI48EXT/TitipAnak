@@ -9,9 +9,9 @@
             <p class="text-muted">Buatkan profil biodata dan kontak darurat untuk orang tua yang mendaftar langsung di tempat.</p>
         </div>
 
-        <a href="{{ route('admin.akun.index') }}"
+        <a href="{{ route('admin.profil-orang-tua.index') }}"
             class="inline-flex items-center justify-center rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5">
-            ← Daftar Akun
+            ← Daftar Profil Orang Tua
         </a>
     </div>
 

@@ -69,7 +69,7 @@ return [
         'items' => [
             ['label' => 'Akun Pengguna', 'icon' => '👥', 'route' => 'admin.akun.index', 'aktif' => 'admin.akun.*', 'permission' => 'kelola akun'],
             ['label' => 'Profil Pengasuh', 'icon' => '🧑‍🍼', 'route' => 'admin.profil-pengasuh.index', 'aktif' => 'admin.profil-pengasuh.*', 'permission' => 'kelola akun'],
-            ['label' => 'Profil Orang Tua', 'icon' => '👨‍👩‍👧', 'route' => 'admin.profil-orang-tua.buat', 'aktif' => 'admin.profil-orang-tua.*', 'permission' => 'kelola akun'],
+            ['label' => 'Profil Orang Tua', 'icon' => '👨‍👩‍👧', 'route' => 'admin.profil-orang-tua.index', 'aktif' => 'admin.profil-orang-tua.*', 'permission' => 'kelola akun'],
         ],
     ],
 

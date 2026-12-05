@@ -69,6 +69,7 @@ return [
         'items' => [
             ['label' => 'Akun Pengguna', 'icon' => '👥', 'route' => 'admin.akun.index', 'aktif' => 'admin.akun.*', 'permission' => 'kelola akun'],
             ['label' => 'Profil Pengasuh', 'icon' => '🧑‍🍼', 'route' => 'admin.profil-pengasuh.index', 'aktif' => 'admin.profil-pengasuh.*', 'permission' => 'kelola akun'],
+            ['label' => 'Profil Orang Tua', 'icon' => '👨‍👩‍👧', 'route' => 'admin.profil-orang-tua.index', 'aktif' => 'admin.profil-orang-tua.*', 'permission' => 'kelola akun'],
         ],
     ],
 
@@ -138,6 +139,7 @@ return [
         'items' => [
             ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'orang-tua.pengumuman.index', 'permission' => 'lihat pengumuman orang tua'],
             ['label' => 'Akun Saya', 'icon' => '🔑', 'route' => 'orang-tua.akun', 'permission' => 'kelola pendaftaran sendiri'],
+            ['label' => 'Profil Saya', 'icon' => '👤', 'route' => 'orang-tua.profil', 'permission' => 'kelola pendaftaran sendiri'],
         ],
     ],
 ];

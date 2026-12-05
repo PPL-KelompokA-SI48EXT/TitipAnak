@@ -29,6 +29,9 @@ use App\Livewire\Admin\PendaftaranIndex as PendaftaranIndexAdmin;
 use App\Livewire\Admin\PengumumanBuat;
 use App\Livewire\Admin\PengumumanIndex;
 use App\Livewire\Admin\PengumumanUbah;
+use App\Livewire\Admin\ProfilOrangTuaBuat;
+use App\Livewire\Admin\ProfilOrangTuaIndex;
+use App\Livewire\Admin\ProfilOrangTuaUbah;
 use App\Livewire\Admin\ProfilPengasuhBuat;
 use App\Livewire\Admin\ProfilPengasuhIndex;
 use App\Livewire\Admin\ProfilPengasuhUbah;
@@ -54,6 +57,7 @@ use App\Livewire\OrangTua\PendaftaranDetail;
 use App\Livewire\OrangTua\PendaftaranIndex;
 use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
 use App\Livewire\OrangTua\PenjemputIndex;
+use App\Livewire\OrangTua\ProfilSaya;
 use App\Livewire\OrangTua\TagihanIndex as TagihanIndexOrangTua;
 use App\Livewire\Pengasuh\CatatanKesehatanDetail as CatatanKesehatanDetailPengasuh;
 use App\Livewire\Pengasuh\CatatanKesehatanIndex as CatatanKesehatanIndexPengasuh;
@@ -84,6 +88,9 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('pengasuh/profil', ProfilPengasuhIndex::class)->name('profil-pengasuh.index');
             Route::get('pengasuh/profil/buat', ProfilPengasuhBuat::class)->name('profil-pengasuh.buat');
             Route::get('pengasuh/profil/{profilPengasuh}/ubah', ProfilPengasuhUbah::class)->whereNumber('profilPengasuh')->name('profil-pengasuh.ubah');
+            Route::get('orang-tua/profil', ProfilOrangTuaIndex::class)->name('profil-orang-tua.index');
+            Route::get('orang-tua/profil/buat', ProfilOrangTuaBuat::class)->name('profil-orang-tua.buat');
+            Route::get('orang-tua/profil/{profilOrangTua}/ubah', ProfilOrangTuaUbah::class)->whereNumber('profilOrangTua')->name('profil-orang-tua.ubah');
         });
 
     Route::middleware('permission:kelola jadwal')
@@ -162,6 +169,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->name('orang-tua.')
         ->group(function () {
             Route::get('akun', AkunSaya::class)->name('akun');
+            Route::get('profil', ProfilSaya::class)->name('profil');
         });
 
     Route::middleware('permission:kelola pendaftaran sendiri')

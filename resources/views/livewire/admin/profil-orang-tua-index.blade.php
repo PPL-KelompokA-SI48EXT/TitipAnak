@@ -104,6 +104,7 @@
                             <th class="px-4 py-3 font-bold">Kontak Darurat</th>
                             <th class="px-4 py-3 font-bold">Alamat</th>
                             <th class="px-4 py-3 font-bold">Status</th>
+                            <th class="px-4 py-3 font-bold text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -127,6 +128,12 @@
                                             Nonaktif
                                         </span>
                                     @endif
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 text-right">
+                                    <a href="{{ route('admin.profil-orang-tua.ubah', $item) }}"
+                                        class="inline-flex items-center rounded-ta border-[1.5px] border-ink bg-paper px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:bg-cream">
+                                        Ubah
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach

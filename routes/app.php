@@ -31,6 +31,7 @@ use App\Livewire\Admin\PengumumanIndex;
 use App\Livewire\Admin\PengumumanUbah;
 use App\Livewire\Admin\ProfilOrangTuaBuat;
 use App\Livewire\Admin\ProfilOrangTuaIndex;
+use App\Livewire\Admin\ProfilOrangTuaUbah;
 use App\Livewire\Admin\ProfilPengasuhBuat;
 use App\Livewire\Admin\ProfilPengasuhIndex;
 use App\Livewire\Admin\ProfilPengasuhUbah;
@@ -89,6 +90,7 @@ Route::middleware(['web', 'auth'])->group(function () {
             Route::get('pengasuh/profil/{profilPengasuh}/ubah', ProfilPengasuhUbah::class)->whereNumber('profilPengasuh')->name('profil-pengasuh.ubah');
             Route::get('orang-tua/profil', ProfilOrangTuaIndex::class)->name('profil-orang-tua.index');
             Route::get('orang-tua/profil/buat', ProfilOrangTuaBuat::class)->name('profil-orang-tua.buat');
+            Route::get('orang-tua/profil/{profilOrangTua}/ubah', ProfilOrangTuaUbah::class)->whereNumber('profilOrangTua')->name('profil-orang-tua.ubah');
         });
 
     Route::middleware('permission:kelola jadwal')

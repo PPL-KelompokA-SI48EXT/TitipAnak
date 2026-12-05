@@ -138,6 +138,7 @@ return [
         'items' => [
             ['label' => 'Pengumuman', 'icon' => '📣', 'route' => 'orang-tua.pengumuman.index', 'permission' => 'lihat pengumuman orang tua'],
             ['label' => 'Akun Saya', 'icon' => '🔑', 'route' => 'orang-tua.akun', 'permission' => 'kelola pendaftaran sendiri'],
+            ['label' => 'Profil Saya', 'icon' => '👤', 'route' => 'orang-tua.profil', 'permission' => 'kelola pendaftaran sendiri'],
         ],
     ],
 ];

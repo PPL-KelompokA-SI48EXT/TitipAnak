@@ -54,6 +54,7 @@ use App\Livewire\OrangTua\PendaftaranDetail;
 use App\Livewire\OrangTua\PendaftaranIndex;
 use App\Livewire\OrangTua\PengumumanIndex as PengumumanIndexOrangTua;
 use App\Livewire\OrangTua\PenjemputIndex;
+use App\Livewire\OrangTua\ProfilSaya;
 use App\Livewire\OrangTua\TagihanIndex as TagihanIndexOrangTua;
 use App\Livewire\Pengasuh\CatatanKesehatanDetail as CatatanKesehatanDetailPengasuh;
 use App\Livewire\Pengasuh\CatatanKesehatanIndex as CatatanKesehatanIndexPengasuh;
@@ -162,6 +163,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->name('orang-tua.')
         ->group(function () {
             Route::get('akun', AkunSaya::class)->name('akun');
+            Route::get('profil', ProfilSaya::class)->name('profil');
         });
 
     Route::middleware('permission:kelola pendaftaran sendiri')

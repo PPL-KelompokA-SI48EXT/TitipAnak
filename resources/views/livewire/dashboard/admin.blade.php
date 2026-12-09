@@ -67,6 +67,33 @@
     </section>
 </div>
 
+@if ($data['notifikasiPembayaran']->isNotEmpty() || $data['notifikasiPendaftaran']->isNotEmpty())
+    <section class="overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper" aria-labelledby="judul-notif-admin">
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-ink bg-mint px-4 py-3">
+            <h2 id="judul-notif-admin" class="text-lg font-bold">Notifikasi Pendaftaran &amp; Pembayaran Masuk</h2>
+            <a href="{{ route('admin.tagihan.index') }}" class="text-sm font-semibold underline">Kelola tagihan & bukti →</a>
+        </header>
+        <ul class="grid">
+            @foreach ($data['notifikasiPembayaran'] as $pb)
+                <li class="border-t border-ink first:border-t-0">
+                    <a href="{{ route('admin.tagihan.index') }}" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm transition hover:bg-cream">
+                        <span><b>{{ $pb->nama_orang_tua }}</b> mengunggah bukti pembayaran <b>{{ $pb->nomor_tagihan }}</b> ({{ $pb->nama_paket }} · {{ $rupiah((float) $pb->jumlah) }})</span>
+                        <span class="rounded-full border border-ink bg-yellow px-2.5 py-0.5 text-xs font-semibold">Verifikasi pembayaran</span>
+                    </a>
+                </li>
+            @endforeach
+            @foreach ($data['notifikasiPendaftaran'] as $pd)
+                <li class="border-t border-ink first:border-t-0">
+                    <a href="{{ route('admin.pendaftaran.detail', $pd->id) }}" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm transition hover:bg-cream">
+                        <span><b>{{ $pd->orangTua?->nama ?? 'Orang Tua' }}</b> mengajukan pendaftaran paket <b>{{ $pd->paketLayanan?->nama ?? 'Paket' }}</b></span>
+                        <span class="rounded-full border border-ink bg-blue px-2.5 py-0.5 text-xs font-semibold">Periksa pendaftaran</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+@endif
+
 {{-- Kehadiran 7 hari terakhir --}}
 <section class="overflow-hidden rounded-ta border-[1.5px] border-ink bg-paper" aria-labelledby="judul-tujuh">
     <header class="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-ink bg-cream px-4 py-3">

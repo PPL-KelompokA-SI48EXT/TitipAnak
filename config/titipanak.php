@@ -36,4 +36,15 @@ return [
         'orang_tua' => ['label' => 'Orang Tua', 'badge' => 'bg-mint'],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Rekening tujuan pembayaran layanan daycare
+    |--------------------------------------------------------------------------
+    */
+    'rekening_pembayaran' => [
+        'bank' => env('TITIPANAK_BANK', 'Bank BCA'),
+        'nomor' => env('TITIPANAK_NO_REKENING', '1234-5678-90'),
+        'atas_nama' => env('TITIPANAK_ATAS_NAMA', 'Yayasan TitipAnak Indonesia'),
+    ],
+
 ];

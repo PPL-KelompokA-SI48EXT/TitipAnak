@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Tagihan;
+use App\Support\TagihanOtomatis;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -267,13 +268,7 @@ class TagihanIndex extends Component
                     'updated_at' => now(),
                 ]);
 
-            DB::table('tagihan')
-                ->where('id', $pembayaran->tagihan_id)
-                ->update([
-                    'status' => 'lunas',
-                    'lunas_pada' => now(),
-                    'updated_at' => now(),
-                ]);
+            TagihanOtomatis::selesaikanVerifikasiTagihan($pembayaran->tagihan_id, (int) auth()->id());
         });
 
         $this->batalVerifikasi();

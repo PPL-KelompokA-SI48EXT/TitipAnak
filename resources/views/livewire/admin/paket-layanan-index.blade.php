@@ -32,6 +32,24 @@
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div class="grid gap-1.5">
+                        <label for="editKelompokUsiaId" class="text-sm font-semibold text-ink">Kategori usia (opsional)</label>
+                        <select id="editKelompokUsiaId" wire:model="editKelompokUsiaId" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-ink focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow">
+                            <option value="">Semua kelompok usia</option>
+                            @foreach ($kelompokUsia as $ku)
+                                <option value="{{ $ku->id }}">{{ $ku->nama }} ({{ $ku->usia_min_bulan }}–{{ $ku->usia_maks_bulan }} bln)</option>
+                            @endforeach
+                        </select>
+                        @error('editKelompokUsiaId') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="grid gap-1.5">
+                        <label for="editDurasiHari" class="text-sm font-semibold text-ink">Durasi langganan (hari)</label>
+                        <input id="editDurasiHari" type="number" wire:model="editDurasiHari" min="1" max="365" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-ink placeholder:text-muted focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow" inputmode="numeric">
+                        @error('editDurasiHari') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div class="grid gap-1.5">
                         <label for="editHarga" class="text-sm font-semibold text-ink">Tarif</label>
                         <input id="editHarga" type="number" wire:model="editHarga" min="1" max="9999999999.99" step="0.01" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-ink placeholder:text-muted focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow" inputmode="decimal">
                         @error('editHarga') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
@@ -80,8 +98,9 @@
                     <thead>
                         <tr class="bg-yellow text-left text-ink">
                             <th scope="col" class="border-b-[1.5px] border-ink px-4 py-3 font-semibold">Nama paket</th>
+                            <th scope="col" class="whitespace-nowrap border-b-[1.5px] border-ink px-4 py-3 font-semibold">Kategori usia</th>
                             <th scope="col" class="border-b-[1.5px] border-ink px-4 py-3 font-semibold">Deskripsi</th>
-                            <th scope="col" class="whitespace-nowrap border-b-[1.5px] border-ink px-4 py-3 font-semibold">Tarif</th>
+                            <th scope="col" class="whitespace-nowrap border-b-[1.5px] border-ink px-4 py-3 font-semibold">Tarif & Durasi</th>
                             <th scope="col" class="border-b-[1.5px] border-ink px-4 py-3 font-semibold">Status</th>
                             <th scope="col" class="border-b-[1.5px] border-ink px-4 py-3"><span class="sr-only">Aksi</span></th>
                         </tr>
@@ -90,8 +109,16 @@
                         @foreach ($paketLayanan as $paket)
                             <tr wire:key="paket-{{ $paket->id }}" class="border-b border-ink last:border-b-0 even:bg-cream">
                                 <td class="px-4 py-3 font-semibold text-ink">{{ $paket->nama }}</td>
+                                <td class="whitespace-nowrap px-4 py-3">
+                                    <span class="inline-flex rounded-full border border-ink bg-blue/40 px-2.5 py-0.5 text-xs font-semibold text-ink">
+                                        {{ $paket->kelompokUsia?->nama ?? 'Semua usia' }}
+                                    </span>
+                                </td>
                                 <td class="max-w-sm px-4 py-3 text-muted">{{ $paket->deskripsi ?: '—' }}</td>
-                                <td class="whitespace-nowrap px-4 py-3 font-semibold text-ink">Rp {{ number_format((float) $paket->harga, 2, ',', '.') }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-semibold text-ink">
+                                    <div>Rp {{ number_format((float) $paket->harga, 2, ',', '.') }}</div>
+                                    <div class="text-xs font-normal text-muted">{{ $paket->durasi_hari ?? 30 }} hari</div>
+                                </td>
                                 <td class="px-4 py-3">
                                     <span class="inline-flex rounded-full border border-ink px-3 py-1 text-xs font-semibold text-ink {{ $paket->aktif ? 'bg-mint' : 'bg-coral' }}">
                                         {{ $paket->aktif ? 'Aktif' : 'Nonaktif' }}

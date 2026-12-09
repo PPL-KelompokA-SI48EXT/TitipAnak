@@ -2,6 +2,7 @@
 
 namespace App\Livewire\OrangTua;
 
+use App\Support\TagihanOtomatis;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +18,8 @@ class TagihanIndex extends Component
     public ?int $uploadingTagihanId = null;
 
     public string $uploadingTagihanNomor = '';
+
+    public float $uploadingTagihanJumlah = 0;
 
     public $buktiPembayaran;
 
@@ -42,6 +45,7 @@ class TagihanIndex extends Component
 
         $this->uploadingTagihanId = $tagihan->id;
         $this->uploadingTagihanNomor = $tagihan->nomor_tagihan;
+        $this->uploadingTagihanJumlah = (float) $tagihan->jumlah;
         $this->reset('buktiPembayaran');
         $this->resetValidation();
     }
@@ -50,7 +54,7 @@ class TagihanIndex extends Component
     {
         abort_unless(auth()->user()?->can('bayar tagihan'), 403);
 
-        $this->reset('uploadingTagihanId', 'uploadingTagihanNomor', 'buktiPembayaran');
+        $this->reset('uploadingTagihanId', 'uploadingTagihanNomor', 'uploadingTagihanJumlah', 'buktiPembayaran');
         $this->resetValidation();
     }
 
@@ -158,7 +162,10 @@ class TagihanIndex extends Component
 
     public function render(): View
     {
+        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) auth()->id());
+
         return view('livewire.orang-tua.tagihan-index', [
+            'rekening' => config('titipanak.rekening_pembayaran'),
             'tagihan' => DB::table('tagihan as t')
                 ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
                 ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
@@ -170,8 +177,11 @@ class TagihanIndex extends Component
                     't.nomor_tagihan',
                     't.jumlah',
                     't.status',
+                    't.jenis',
                     't.diterbitkan_pada',
                     't.jatuh_tempo',
+                    't.berlaku_mulai',
+                    't.berlaku_sampai',
                     'pl.nama as nama_paket',
                 ])
                 ->selectSub(

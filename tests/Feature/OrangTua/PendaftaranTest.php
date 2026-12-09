@@ -583,7 +583,7 @@ class PendaftaranTest extends TestCase
             ->assertSee('2 dari 3 lengkap')
             ->assertSeeInOrder(['Data anak', 'Lengkap', 'Catatan kesehatan', 'Lengkap', 'Penjemput terdaftar', 'Belum diisi'])
             ->assertSee('otomatis berubah menjadi Menunggu Verifikasi')
-            ->assertSeeHtml('href="'.route('orang-tua.penjemput.index').'"');
+            ->assertSeeHtml('wire:click="bukaModalPenjemput"');
     }
 
     public function test_halaman_status_draft_tanpa_anak_tidak_menawarkan_tambah_penjemput(): void

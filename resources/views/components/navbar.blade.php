@@ -38,9 +38,17 @@
 
                     @if ($user->hasRole('orang_tua') && Route::has('orang-tua.akun'))
                         <a href="{{ route('orang-tua.akun') }}"
+                            class="mb-1 flex items-center gap-2 rounded-ta border-[1.5px] border-transparent px-3 py-2 text-sm font-semibold transition hover:border-ink hover:bg-cream">
+                            <span aria-hidden="true">🔑</span>
+                            <span>Akun Saya</span>
+                        </a>
+                    @endif
+
+                    @if ($user->hasRole('orang_tua') && Route::has('orang-tua.profil'))
+                        <a href="{{ route('orang-tua.profil') }}"
                             class="mb-2 flex items-center gap-2 rounded-ta border-[1.5px] border-transparent px-3 py-2 text-sm font-semibold transition hover:border-ink hover:bg-cream">
                             <span aria-hidden="true">👤</span>
-                            <span>Akun Saya</span>
+                            <span>Profil Saya</span>
                         </a>
                     @endif
 

@@ -434,7 +434,12 @@
                                 @endif
 
                                 <div class="grid gap-3">
-                                    <span class="w-fit rounded-full border border-ink px-3 py-1 text-xs font-semibold {{ $palet[$loop->index % count($palet)] }}">{{ $p->nama }}</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="w-fit rounded-full border border-ink px-3 py-1 text-xs font-semibold {{ $palet[$loop->index % count($palet)] }}">{{ $p->nama }}</span>
+                                        @if ($p->kelompokUsia)
+                                            <span class="w-fit rounded-full border border-ink bg-paper px-2.5 py-0.5 text-xs font-semibold">{{ $p->kelompokUsia->nama }}</span>
+                                        @endif
+                                    </div>
                                     <p class="text-sm">{{ $p->deskripsi ?: 'Hubungi kami untuk rincian paket ini.' }}</p>
                                     @if ($cocok)
                                         <p class="flex gap-2 rounded-ta border border-dashed border-ink bg-paper px-3 py-2 text-xs text-muted">
@@ -444,9 +449,13 @@
                                     @endif
                                 </div>
 
+                                @php($urlPaket = ! $masuk ? route('register', ['paket' => $p->id]) : (auth()->user()->can('kelola pendaftaran sendiri') ? route('orang-tua.pendaftaran.buat', ['paket' => $p->id]) : route('dashboard')))
                                 <div class="grid gap-3">
-                                    <div class="text-2xl font-bold">Rp {{ number_format((float) $p->harga, 0, ',', '.') }}</div>
-                                    <a href="{{ $urlDaftar }}" class="{{ $tombol }} w-full {{ $unggulan ? 'bg-ink text-paper' : 'bg-yellow' }}" aria-label="Daftar paket {{ $p->nama }}">
+                                    <div>
+                                        <div class="text-2xl font-bold">Rp {{ number_format((float) $p->harga, 0, ',', '.') }}</div>
+                                        <div class="text-xs text-muted">Berlaku {{ $p->durasi_hari ?? 30 }} hari</div>
+                                    </div>
+                                    <a href="{{ $urlPaket }}" class="{{ $tombol }} w-full {{ $unggulan ? 'bg-ink text-paper' : 'bg-yellow' }}" aria-label="Daftar paket {{ $p->nama }}">
                                         Daftar paket ini
                                     </a>
                                 </div>

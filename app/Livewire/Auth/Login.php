@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\PaketLayanan;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +22,15 @@ class Login extends Component
     public string $password = '';
 
     public bool $remember = false;
+
+    public function mount(): void
+    {
+        $paketId = request()->query('paket');
+
+        if (is_numeric($paketId) && PaketLayanan::query()->where('aktif', true)->whereKey((int) $paketId)->exists()) {
+            session()->put('paket_pilihan_id', (int) $paketId);
+        }
+    }
 
     /**
      * @return array<string, mixed>
@@ -99,6 +109,14 @@ class Login extends Component
         }
 
         if ($user->hasRole('orang_tua')) {
+            $paketPilihan = session('paket_pilihan_id');
+
+            if (is_numeric($paketPilihan)
+                && $user->can('kelola pendaftaran sendiri')
+                && PaketLayanan::query()->where('aktif', true)->whereKey((int) $paketPilihan)->exists()) {
+                return route('orang-tua.pendaftaran.buat', ['paket' => (int) $paketPilihan]);
+            }
+
             return route('dashboard');
         }
 

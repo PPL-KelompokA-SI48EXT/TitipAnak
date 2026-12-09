@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\TagihanOtomatis;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -49,6 +51,11 @@ class Pendaftaran extends Model
     public function anak(): HasOne
     {
         return $this->hasOne(Anak::class);
+    }
+
+    public function tagihan(): HasMany
+    {
+        return $this->hasMany(Tagihan::class);
     }
 
     public function labelStatus(): string
@@ -138,6 +145,8 @@ class Pendaftaran extends Model
         if ($berubah) {
             $this->forceFill(['status' => 'menunggu_verifikasi', 'diajukan_pada' => $diajukanPada, 'updated_at' => $diajukanPada])
                 ->syncOriginal();
+
+            TagihanOtomatis::terbitkanUntukPendaftaran($this, 'awal');
         }
 
         return $berubah;

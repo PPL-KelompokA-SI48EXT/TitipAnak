@@ -2,6 +2,7 @@
 
 namespace App\Livewire\OrangTua;
 
+use App\Models\KelompokUsia;
 use App\Models\PaketLayanan;
 use App\Models\Pendaftaran;
 use Illuminate\Contracts\View\View;
@@ -15,6 +16,24 @@ use Livewire\Component;
 class PendaftaranBuat extends Component
 {
     public string $paket_layanan_id = '';
+
+    public string $filter_kelompok_usia_id = '';
+
+    public function mount(): void
+    {
+        $pilihan = request()->query('paket') ?? session('paket_pilihan_id');
+
+        if (is_numeric($pilihan)) {
+            $paket = PaketLayanan::query()
+                ->where('aktif', true)
+                ->whereKey((int) $pilihan)
+                ->first(['id', 'kelompok_usia_id']);
+
+            if ($paket !== null) {
+                $this->paket_layanan_id = (string) $paket->id;
+            }
+        }
+    }
 
     /**
      * @return array<string, mixed>
@@ -51,6 +70,7 @@ class PendaftaranBuat extends Component
             'status' => 'draft',
         ]);
 
+        session()->forget('paket_pilihan_id');
         session()->flash('sukses', 'Pendaftaran disimpan sebagai Draft. Lengkapi data anak untuk mengajukannya.');
 
         $this->redirectRoute('orang-tua.pendaftaran.index');
@@ -58,8 +78,21 @@ class PendaftaranBuat extends Component
 
     public function render(): View
     {
+        $query = PaketLayanan::query()
+            ->with('kelompokUsia:id,nama,usia_min_bulan,usia_maks_bulan')
+            ->where('aktif', true);
+
+        if ($this->filter_kelompok_usia_id !== '') {
+            $kelompokId = (int) $this->filter_kelompok_usia_id;
+            $query->where(function ($q) use ($kelompokId) {
+                $q->where('kelompok_usia_id', $kelompokId)
+                    ->orWhereNull('kelompok_usia_id');
+            });
+        }
+
         return view('livewire.orang-tua.pendaftaran-buat', [
-            'paket' => PaketLayanan::where('aktif', true)->orderBy('harga')->get(['id', 'nama', 'deskripsi', 'harga']),
+            'kelompokUsia' => KelompokUsia::query()->orderBy('usia_min_bulan')->get(['id', 'nama', 'usia_min_bulan', 'usia_maks_bulan']),
+            'paket' => $query->orderBy('harga')->get(['id', 'nama', 'kelompok_usia_id', 'deskripsi', 'harga', 'durasi_hari']),
         ]);
     }
 }

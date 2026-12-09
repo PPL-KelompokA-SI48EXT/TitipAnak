@@ -82,4 +82,47 @@
             </button>
         </div>
     </form>
+
+    <section aria-labelledby="langganan-heading" class="grid gap-4 rounded-ta border-[1.5px] border-ink bg-paper p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 id="langganan-heading" class="text-xl font-bold">Paket Layanan &amp; Masa Langganan</h2>
+                <p class="text-sm text-muted">Pantau paket yang aktif serta sisa masa berlangganan anak Anda.</p>
+            </div>
+            @if (auth()->user()?->can('bayar tagihan'))
+                <a href="{{ route('orang-tua.tagihan.index') }}" class="text-sm font-semibold underline">Lihat tagihan →</a>
+            @endif
+        </div>
+
+        @if ($langganan->isEmpty())
+            <p class="rounded-ta border border-dashed border-ink bg-cream px-4 py-6 text-center text-sm text-muted">
+                Belum ada paket layanan yang terdaftar.
+            </p>
+        @else
+            <div class="grid gap-3">
+                @foreach ($langganan as $item)
+                    <div wire:key="langganan-{{ $item['pendaftaran_id'] }}" class="flex flex-wrap items-center justify-between gap-4 rounded-ta border-[1.5px] border-ink bg-cream p-4">
+                        <div class="grid gap-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-base font-bold text-ink">{{ $item['nama_paket'] }}</span>
+                                <span class="rounded-full border border-ink bg-blue/40 px-2.5 py-0.5 text-xs font-semibold text-ink">{{ $item['kelompok_usia'] }}</span>
+                                <span class="rounded-full border border-ink px-2.5 py-0.5 text-xs font-semibold text-ink {{ $item['badge_warna'] }}">{{ $item['label_durasi'] }}</span>
+                            </div>
+                            <p class="text-xs text-muted">
+                                Anak: <b class="text-ink">{{ $item['nama_anak'] }}</b> · Rp {{ number_format($item['harga'], 0, ',', '.') }} / {{ $item['durasi_hari'] }} hari
+                                @if ($item['berlaku_sampai'])
+                                    · Berlaku s.d. <b class="text-ink">{{ $item['berlaku_sampai']->translatedFormat('d M Y') }}</b>
+                                @endif
+                            </p>
+                        </div>
+                        @if (($item['status_langganan'] === 'expired' || $item['ada_tagihan_belum_lunas']) && auth()->user()?->can('bayar tagihan'))
+                            <a href="{{ route('orang-tua.tagihan.index') }}" class="inline-flex min-h-10 items-center rounded-ta border-[1.5px] border-ink bg-yellow px-4 py-2 text-xs font-semibold text-ink transition hover:-translate-y-0.5">
+                                {{ $item['status_langganan'] === 'expired' ? 'Perpanjang sekarang' : 'Bayar tagihan' }}
+                            </a>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
 </div>

@@ -17,6 +17,15 @@
     if ($data['tagihanBelumLunas'] > 0 && $data['tagihanTerlambat'] === 0 && $data['jatuhTempoTerdekat']) {
         $perhatian[] = ['💳', 'Tagihan terdekat jatuh tempo '.$data['jatuhTempoTerdekat']->format('d/m/Y'), 'bg-cream', route('orang-tua.tagihan.index')];
     }
+    foreach ($data['notifikasiPembayaran'] ?? [] as $np) {
+        if ($np->status === 'terverifikasi') {
+            $masa = $np->berlaku_sampai ? ' · aktif s.d. '.\Carbon\Carbon::parse($np->berlaku_sampai)->format('d/m/Y') : '';
+            $perhatian[] = ['✅', 'Pembayaran '.$np->nomor_tagihan.' ('.$np->nama_paket.') telah diverifikasi (Lunas)'.$masa, 'bg-mint', route('orang-tua.tagihan.index')];
+        } elseif ($np->status === 'ditolak') {
+            $alasan = $np->catatan ? ': '.$np->catatan : '';
+            $perhatian[] = ['⚠️', 'Bukti pembayaran '.$np->nomor_tagihan.' ditolak'.$alasan.'. Unggah ulang bukti baru.', 'bg-coral', route('orang-tua.tagihan.index')];
+        }
+    }
 @endphp
 
 @if ($l = $data['langkahBerikut'])

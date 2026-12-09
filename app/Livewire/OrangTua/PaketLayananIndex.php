@@ -14,6 +14,7 @@ class PaketLayananIndex extends Component
     {
         return view('livewire.orang-tua.paket-layanan-index', [
             'paketLayanan' => PaketLayanan::query()
+                ->with('kelompokUsia:id,nama,usia_min_bulan,usia_maks_bulan')
                 ->where('aktif', true)
                 ->orderBy('nama')
                 ->orderBy('id')

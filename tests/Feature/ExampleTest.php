@@ -106,13 +106,13 @@ class ExampleTest extends TestCase
 
     public function test_tombol_daftar_paket_mengarah_ke_halaman_paket_untuk_orang_tua(): void
     {
-        PaketLayanan::create(['nama' => 'Full Day', 'harga' => 2500000, 'aktif' => true]);
+        $paket = PaketLayanan::create(['nama' => 'Full Day', 'harga' => 2500000, 'aktif' => true]);
         $orangTua = User::factory()->create()->assignRole('orang_tua');
 
         $this->actingAs($orangTua)->get('/')
             ->assertOk()
             ->assertSee('Daftar paket ini')
-            ->assertSee('href="'.route('orang-tua.paket-layanan.index').'"', false);
+            ->assertSee('href="'.route('orang-tua.pendaftaran.buat', ['paket' => $paket->id]).'"', false);
     }
 
     public function test_paket_tunggal_tidak_diberi_label_paling_lengkap(): void

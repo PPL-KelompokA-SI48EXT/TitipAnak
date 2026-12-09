@@ -50,6 +50,22 @@
         <x-pendaftaran.tahapan :pendaftaran="$pendaftaran" />
     </section>
 
+    @if ($tagihanAktif && auth()->user()?->can('bayar tagihan'))
+        <section aria-labelledby="pembayaran-heading" class="grid gap-4 rounded-ta border-[1.5px] border-ink bg-cream p-6 sm:flex sm:items-center sm:justify-between">
+            <div class="grid gap-1">
+                <h2 id="pembayaran-heading" class="text-xl font-bold">Pembayaran Pendaftaran</h2>
+                <p class="text-sm text-muted">
+                    Tagihan <b>{{ $tagihanAktif->nomor_tagihan }}</b> sebesar <b>Rp {{ number_format((float) $tagihanAktif->jumlah, 0, ',', '.') }}</b> sudah terbit otomatis.
+                    Transfer ke <b>{{ $rekening['bank'] }} {{ $rekening['nomor'] }}</b> (a.n. {{ $rekening['atas_nama'] }}), lalu unggah bukti transfer agar Admin dapat langsung memverifikasi pendaftaran dan pembayaran Anda sekaligus.
+                </p>
+            </div>
+            <a href="{{ route('orang-tua.tagihan.index') }}"
+                class="inline-flex min-h-11 w-fit shrink-0 items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-yellow px-5 py-2.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5">
+                Bayar tagihan sekarang →
+            </a>
+        </section>
+    @endif
+
     @if ($kelengkapan)
         {{-- PBI-11d: syarat agar Draft otomatis menjadi Menunggu Verifikasi. --}}
         @php
@@ -101,10 +117,10 @@
                                 Lihat catatan kesehatan
                             </a>
                         @elseif (! $syarat['lengkap'] && $kunci === 'penjemput' && $pendaftaran->anak && auth()->user()->can('kelola penjemput'))
-                            <a href="{{ route('orang-tua.penjemput.index') }}"
+                            <button type="button" wire:click="bukaModalPenjemput" wire:loading.attr="disabled"
                                 class="col-span-3 row-start-2 inline-flex min-h-11 w-fit items-center whitespace-nowrap rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-cream sm:shrink-0">
                                 Tambah penjemput
-                            </a>
+                            </button>
                         @endif
 
                         <span @class([
@@ -194,5 +210,90 @@
         <x-konfirmasi-hapus judul="Hapus pendaftaran?" tombol="Ya, hapus">
             <x-pendaftaran.pesan-hapus :pendaftaran="$pendaftaran" />
         </x-konfirmasi-hapus>
+    @endif
+
+    @if ($modalPenjemputTerbuka && $pendaftaran->anak)
+        <div
+            x-data="{
+                focusables() {
+                    return [...$refs.dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])')];
+                },
+                focusFirst() {
+                    this.focusables()[0]?.focus();
+                },
+                trapFocus(event) {
+                    if (event.key !== 'Tab') return;
+                    const elements = this.focusables();
+                    if (! elements.length) return;
+                    const first = elements[0];
+                    const last = elements[elements.length - 1];
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (! event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                },
+            }"
+            x-init="$nextTick(() => focusFirst())"
+            x-on:keydown="trapFocus($event)"
+            class="fixed inset-0 z-50 flex min-h-full items-center justify-center overflow-y-auto bg-ink/60 p-4"
+            wire:key="modal-penjemput-pendaftaran"
+            wire:keydown.escape="tutupModalPenjemput"
+        >
+            <dialog
+                x-ref="dialog"
+                open
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="modal-penjemput-heading"
+                class="relative m-0 mx-auto my-auto w-full max-w-lg rounded-ta border-[1.5px] border-ink bg-paper p-0 text-ink shadow-xl"
+            >
+                <form wire:submit="simpanPenjemput" class="grid gap-5 p-6">
+                    <div>
+                        <h2 id="modal-penjemput-heading" class="text-xl font-bold text-ink">Tambah penjemput</h2>
+                        <p class="mt-1 text-sm text-muted">Penjemput terdaftar untuk anak: <b class="text-ink">{{ $pendaftaran->anak->nama_lengkap }}</b>.</p>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="grid gap-1.5">
+                            <label for="penjemput_nama_lengkap" class="text-sm font-semibold text-ink">Nama lengkap</label>
+                            <input id="penjemput_nama_lengkap" type="text" wire:model="penjemput_nama_lengkap" maxlength="100" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-ink focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow" autocomplete="name">
+                            @error('penjemput_nama_lengkap') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="grid gap-1.5">
+                            <label for="penjemput_hubungan" class="text-sm font-semibold text-ink">Hubungan dengan anak</label>
+                            <input id="penjemput_hubungan" type="text" wire:model="penjemput_hubungan" maxlength="50" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-ink focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow" placeholder="Contoh: Kakek">
+                            @error('penjemput_hubungan') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="grid gap-1.5">
+                            <label for="penjemput_no_hp" class="text-sm font-semibold text-ink">Nomor HP</label>
+                            <input id="penjemput_no_hp" type="tel" wire:model="penjemput_no_hp" maxlength="20" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-ink focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow" autocomplete="tel">
+                            @error('penjemput_no_hp') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="grid gap-1.5">
+                            <label for="penjemput_foto_identitas" class="text-sm font-semibold text-ink">Foto identitas</label>
+                            <input id="penjemput_foto_identitas" type="file" wire:model="penjemput_foto_identitas" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="w-full rounded-ta border-[1.5px] border-ink bg-paper px-3.5 py-2.5 text-sm text-ink file:mr-3 file:rounded file:border-0 file:bg-yellow file:px-3 file:py-1.5 file:font-semibold">
+                            <span class="text-xs text-muted">JPG atau PNG, maksimal 2 MB.</span>
+                            @error('penjemput_foto_identitas') <span class="text-xs font-semibold text-[#B02E12]">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-3 pt-2">
+                        <button type="button" wire:click="tutupModalPenjemput" class="inline-flex min-h-11 items-center justify-center rounded-ta border-[1.5px] border-ink bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5 hover:bg-cream focus-visible:outline-3 focus-visible:outline-yellow active:translate-y-0">Batal</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="simpanPenjemput" class="inline-flex min-h-11 items-center justify-center rounded-ta border-[1.5px] border-ink bg-yellow px-5 py-2.5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-yellow active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50">
+                            <span wire:loading.remove wire:target="simpanPenjemput">Simpan penjemput</span>
+                            <span wire:loading wire:target="simpanPenjemput">Menyimpan…</span>
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+        </div>
     @endif
 </div>

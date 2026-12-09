@@ -14,6 +14,7 @@ use App\Models\Pendaftaran;
 use App\Models\Pengumuman;
 use App\Models\Tagihan;
 use App\Support\MenuHarian;
+use App\Support\TagihanOtomatis;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -102,6 +103,34 @@ class Dashboard extends Component
             return ['tanggal' => $tanggal, 'jumlah' => (int) $perHari->get($tanggal->toDateString(), 0)];
         });
 
+        $notifikasiPembayaran = DB::table('pembayaran as pb')
+            ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
+            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
+            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
+            ->where('pb.status', 'menunggu')
+            ->whereNull('t.deleted_at')
+            ->whereNull('p.deleted_at')
+            ->orderByDesc('pb.diajukan_pada')
+            ->orderByDesc('pb.id')
+            ->limit(5)
+            ->get([
+                'pb.id',
+                'pb.jumlah',
+                'pb.diajukan_pada',
+                't.nomor_tagihan',
+                'u.nama as nama_orang_tua',
+                'pl.nama as nama_paket',
+            ]);
+
+        $notifikasiPendaftaran = Pendaftaran::query()
+            ->where('status', 'menunggu_verifikasi')
+            ->with(['orangTua:id,nama', 'paketLayanan:id,nama'])
+            ->orderByDesc('diajukan_pada')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'orang_tua_id', 'paket_layanan_id', 'diajukan_pada']);
+
         return [
             'anakAktif' => $anak->count(),
             'hadir' => $statusAnak->filter(fn ($s) => $s === 'hadir')->count(),
@@ -110,6 +139,8 @@ class Dashboard extends Component
             'tagihanBelumLunas' => (clone $belumLunas)->count(),
             'nominalBelumLunas' => (float) (clone $belumLunas)->sum('jumlah'),
             'pembayaranMenunggu' => DB::table('pembayaran')->where('status', 'menunggu')->count(),
+            'notifikasiPembayaran' => $notifikasiPembayaran,
+            'notifikasiPendaftaran' => $notifikasiPendaftaran,
             'perKelompok' => $perKelompok,
             'tujuhHari' => $tujuhHari,
             'maksHari' => max(1, (int) $tujuhHari->max('jumlah')),
@@ -164,6 +195,8 @@ class Dashboard extends Component
         $user = auth()->user();
         $hariIni = today();
 
+        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) $user->id);
+
         $anak = Anak::query()->where('orang_tua_id', $user->id)->where('status', 'aktif')->with('kelompokUsia:id,nama')->orderBy('nama_lengkap')->get();
         $kehadiran = Kehadiran::query()->whereIn('anak_id', $anak->modelKeys())->padaTanggal($hariIni)->get()->keyBy('anak_id');
 
@@ -172,7 +205,29 @@ class Dashboard extends Component
             ->whereIn('pendaftaran_id', $pendaftaran->modelKeys())
             ->where('status', 'belum_lunas')
             ->orderBy('jatuh_tempo')
-            ->get(['id', 'jumlah', 'jatuh_tempo']);
+            ->get(['id', 'pendaftaran_id', 'jumlah', 'jatuh_tempo']);
+
+        $notifikasiPembayaran = DB::table('pembayaran as pb')
+            ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
+            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
+            ->where('p.orang_tua_id', $user->id)
+            ->whereIn('pb.status', ['terverifikasi', 'ditolak'])
+            ->whereNull('t.deleted_at')
+            ->whereNull('p.deleted_at')
+            ->where('pb.diverifikasi_pada', '>=', now()->subDays(14))
+            ->orderByDesc('pb.diverifikasi_pada')
+            ->orderByDesc('pb.id')
+            ->limit(3)
+            ->get([
+                'pb.id',
+                'pb.status',
+                'pb.catatan',
+                'pb.diverifikasi_pada',
+                't.nomor_tagihan',
+                't.berlaku_sampai',
+                'pl.nama as nama_paket',
+            ]);
 
         $bolehLaporan = $user->can('lihat laporan anak');
         $kabarHariIni = collect();
@@ -188,6 +243,7 @@ class Dashboard extends Component
 
         return [
             'langkahBerikut' => $this->langkahBerikut($anak, $pendaftaran, $tagihan),
+            'notifikasiPembayaran' => $notifikasiPembayaran,
             'insidenBaru' => $insidenBaru,
             'anak' => $anak->map(fn (Anak $a) => [
                 'anak' => $a,
@@ -224,6 +280,22 @@ class Dashboard extends Component
         $draft = $pendaftaran->firstWhere('status', 'draft');
         $menunggu = $pendaftaran->firstWhere('status', 'menunggu_verifikasi');
         $disetujui = $pendaftaran->firstWhere('status', 'disetujui');
+        $tagihanMenungguBelumBayar = $menunggu !== null
+            ? $tagihan->first(function (Tagihan $t) use ($menunggu) {
+                if ((int) $t->pendaftaran_id !== (int) $menunggu->id) {
+                    return false;
+                }
+
+                return ! DB::table('pembayaran')
+                    ->where('tagihan_id', $t->id)
+                    ->whereIn('status', ['menunggu', 'terverifikasi'])
+                    ->exists();
+            })
+            : null;
+        $paketPilihan = session('paket_pilihan_id');
+        $tautanMulai = is_numeric($paketPilihan)
+            ? route('orang-tua.pendaftaran.buat', ['paket' => (int) $paketPilihan])
+            : route('orang-tua.pendaftaran.buat');
 
         return match (true) {
             $draft !== null => [
@@ -236,6 +308,11 @@ class Dashboard extends Component
                 'teks' => 'Unggah bukti pembayaran tagihan Anda. Setelah diverifikasi, anak bisa mulai dititipkan.',
                 'tombol' => 'Bayar tagihan', 'tautan' => route('orang-tua.tagihan.index'),
             ],
+            $menunggu !== null && $tagihanMenungguBelumBayar !== null => [
+                'ikon' => '💳', 'judul' => 'Selesaikan pembayaran pendaftaran Anda', 'warna' => 'bg-mint',
+                'teks' => 'Tagihan sudah terbit otomatis. Unggah bukti transfer agar Admin dapat memverifikasi pendaftaran dan pembayaran Anda sekaligus.',
+                'tombol' => 'Bayar tagihan', 'tautan' => route('orang-tua.tagihan.index'),
+            ],
             $menunggu !== null => [
                 'ikon' => '⏳', 'judul' => 'Pendaftaran sedang diperiksa Admin', 'warna' => 'bg-blue',
                 'teks' => 'Kami akan memverifikasi data Anda. Pantau statusnya di halaman pendaftaran.',
@@ -244,7 +321,7 @@ class Dashboard extends Component
             $pendaftaran->isEmpty() => [
                 'ikon' => '👪', 'judul' => 'Selamat datang! Yuk daftarkan anak Anda', 'warna' => 'bg-yellow',
                 'teks' => 'Pilih paket layanan, isi data anak, lalu ajukan pendaftaran. Hanya beberapa menit.',
-                'tombol' => 'Mulai pendaftaran', 'tautan' => route('orang-tua.pendaftaran.buat'),
+                'tombol' => 'Mulai pendaftaran', 'tautan' => $tautanMulai,
             ],
             default => null,
         };

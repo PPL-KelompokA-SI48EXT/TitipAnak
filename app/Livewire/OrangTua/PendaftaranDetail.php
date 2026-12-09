@@ -3,10 +3,12 @@
 namespace App\Livewire\OrangTua;
 
 use App\Models\Pendaftaran;
+use App\Models\PenjemputTerdaftar;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * PBI-11b: Orang tua melihat status pendaftarannya (Draft, Menunggu Verifikasi, Disetujui)
@@ -17,11 +19,24 @@ use Livewire\Component;
 #[Title('Status Pendaftaran')]
 class PendaftaranDetail extends Component
 {
+    use WithFileUploads;
+
     #[Locked]
     public int $pendaftaranId;
 
     /** Dialog konfirmasi hapus sedang terbuka. */
     public bool $konfirmasiHapusTerbuka = false;
+
+    /** Modal tambah penjemput langsung dari halaman detail pendaftaran. */
+    public bool $modalPenjemputTerbuka = false;
+
+    public string $penjemput_nama_lengkap = '';
+
+    public string $penjemput_hubungan = '';
+
+    public string $penjemput_no_hp = '';
+
+    public $penjemput_foto_identitas = null;
 
     public function mount(int $pendaftaran): void
     {
@@ -70,12 +85,78 @@ class PendaftaranDetail extends Component
         $this->redirectRoute('orang-tua.pendaftaran.index');
     }
 
+    protected function pendaftaranSiapTambahPenjemput(): Pendaftaran
+    {
+        $pendaftaran = $this->pendaftaranMilikSendiri($this->pendaftaranId);
+        abort_unless($pendaftaran->status === 'draft' && $pendaftaran->anak !== null, 404);
+
+        return $pendaftaran;
+    }
+
+    public function bukaModalPenjemput(): void
+    {
+        abort_unless(auth()->user()?->can('kelola penjemput'), 403);
+        $this->pendaftaranSiapTambahPenjemput();
+
+        $this->reset('penjemput_nama_lengkap', 'penjemput_hubungan', 'penjemput_no_hp', 'penjemput_foto_identitas');
+        $this->resetErrorBag();
+        $this->modalPenjemputTerbuka = true;
+    }
+
+    public function tutupModalPenjemput(): void
+    {
+        $this->reset('penjemput_nama_lengkap', 'penjemput_hubungan', 'penjemput_no_hp', 'penjemput_foto_identitas', 'modalPenjemputTerbuka');
+        $this->resetErrorBag();
+    }
+
+    public function simpanPenjemput(): void
+    {
+        abort_unless(auth()->user()?->can('kelola penjemput'), 403);
+        $pendaftaran = $this->pendaftaranSiapTambahPenjemput();
+
+        $data = $this->validate(
+            [
+                'penjemput_nama_lengkap' => ['required', 'string', 'max:100'],
+                'penjemput_hubungan' => ['required', 'string', 'max:50'],
+                'penjemput_no_hp' => ['required', 'string', 'max:20'],
+                'penjemput_foto_identitas' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
+            ],
+            [],
+            [
+                'penjemput_nama_lengkap' => 'nama lengkap',
+                'penjemput_hubungan' => 'hubungan',
+                'penjemput_no_hp' => 'nomor HP',
+                'penjemput_foto_identitas' => 'foto identitas',
+            ]
+        );
+
+        $path = $this->penjemput_foto_identitas->store('penjemput-identitas', 'local');
+
+        PenjemputTerdaftar::create([
+            'anak_id' => $pendaftaran->anak->id,
+            'nama_lengkap' => $data['penjemput_nama_lengkap'],
+            'hubungan' => $data['penjemput_hubungan'],
+            'no_hp' => $data['penjemput_no_hp'],
+            'path_foto_identitas' => $path,
+            'aktif' => true,
+        ]);
+
+        $this->tutupModalPenjemput();
+        session()->flash('sukses', 'Penjemput berhasil ditambahkan.');
+    }
+
     public function render(): View
     {
         $pendaftaran = $this->pendaftaranMilikSendiri($this->pendaftaranId);
+        $tagihanAktif = $pendaftaran->tagihan()
+            ->where('status', 'belum_lunas')
+            ->latest('id')
+            ->first();
 
         return view('livewire.orang-tua.pendaftaran-detail', [
             'pendaftaran' => $pendaftaran,
+            'tagihanAktif' => $tagihanAktif,
+            'rekening' => config('titipanak.rekening_pembayaran'),
             // PBI-11d: daftar syarat yang harus lengkap sebelum diajukan. Hanya relevan selama Draft.
             'kelengkapan' => $pendaftaran->status === 'draft' ? $pendaftaran->kelengkapan() : null,
         ]);

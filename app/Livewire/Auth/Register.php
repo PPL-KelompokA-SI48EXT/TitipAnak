@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\PaketLayanan;
 use App\Models\ProfilOrangTua;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -34,6 +35,15 @@ class Register extends Component
     public string $pekerjaan = '';
 
     public string $kontak_darurat = '';
+
+    public function mount(): void
+    {
+        $paketId = request()->query('paket');
+
+        if (is_numeric($paketId) && PaketLayanan::query()->where('aktif', true)->whereKey((int) $paketId)->exists()) {
+            session()->put('paket_pilihan_id', (int) $paketId);
+        }
+    }
 
     /**
      * @return array<string, mixed>

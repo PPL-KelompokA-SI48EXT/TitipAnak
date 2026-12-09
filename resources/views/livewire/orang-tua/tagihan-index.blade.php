@@ -12,6 +12,19 @@
         </div>
     @endif
 
+    <section aria-labelledby="rekening-heading" class="rounded-ta border-[1.5px] border-ink bg-cream p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h2 id="rekening-heading" class="text-base font-bold text-ink">Rekening Tujuan Transfer</h2>
+                <p class="mt-1 text-xs text-muted">Transfer sesuai nominal tagihan, lalu unggah bukti transfer Anda untuk diverifikasi Admin.</p>
+            </div>
+            <div class="grid gap-0.5 rounded-ta border-[1.5px] border-ink bg-paper px-4 py-2.5 text-sm">
+                <span class="font-bold text-ink">{{ $rekening['bank'] }} · {{ $rekening['nomor'] }}</span>
+                <span class="text-xs text-muted">a.n. {{ $rekening['atas_nama'] }}</span>
+            </div>
+        </div>
+    </section>
+
     <section aria-labelledby="daftar-tagihan-heading">
         <div class="mb-4 flex items-end justify-between gap-4">
             <div>
@@ -43,8 +56,18 @@
                     <tbody>
                         @foreach ($tagihan as $item)
                             <tr wire:key="tagihan-{{ $item->id }}" class="border-b border-ink last:border-b-0 even:bg-cream">
-                                <td class="whitespace-nowrap px-4 py-3 font-semibold text-ink">{{ $item->nomor_tagihan }}</td>
-                                <td class="px-4 py-3 text-muted">{{ $item->nama_paket }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-semibold text-ink">
+                                    <div>{{ $item->nomor_tagihan }}</div>
+                                    @if (($item->jenis ?? 'awal') === 'perpanjangan')
+                                        <span class="mt-1 inline-flex rounded-full border border-ink bg-blue px-2 py-0.5 text-[11px] font-semibold text-ink">Perpanjangan</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 text-muted">
+                                    <div>{{ $item->nama_paket }}</div>
+                                    @if ($item->berlaku_mulai && $item->berlaku_sampai)
+                                        <div class="mt-0.5 text-xs text-ink">Berlaku {{ \Carbon\Carbon::parse($item->berlaku_mulai)->format('d/m/Y') }} – {{ \Carbon\Carbon::parse($item->berlaku_sampai)->format('d/m/Y') }}</div>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-semibold text-ink">Rp {{ number_format((float) $item->jumlah, 2, ',', '.') }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-muted">{{ \Carbon\Carbon::parse($item->diterbitkan_pada)->format('d/m/Y') }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-muted">{{ $item->jatuh_tempo ? \Carbon\Carbon::parse($item->jatuh_tempo)->format('d/m/Y') : '—' }}</td>
@@ -151,6 +174,13 @@
                     <div>
                         <h2 id="unggah-bukti-heading" class="text-xl font-bold">Unggah bukti pembayaran</h2>
                         <p id="unggah-bukti-description" class="mt-2 text-sm text-muted">Pilih bukti pembayaran untuk tagihan <strong>{{ $uploadingTagihanNomor }}</strong>. Format JPG, PNG, atau PDF dengan ukuran maksimal 2 MB.</p>
+                    </div>
+
+                    <div class="grid gap-1 rounded-ta border-[1.5px] border-ink bg-cream p-3.5 text-xs">
+                        <span class="font-semibold text-muted">Transfer ke rekening berikut:</span>
+                        <span class="text-sm font-bold text-ink">{{ $rekening['bank'] }} · {{ $rekening['nomor'] }}</span>
+                        <span class="text-muted">a.n. {{ $rekening['atas_nama'] }}</span>
+                        <span class="mt-1 font-semibold text-ink">Nominal: Rp {{ number_format($uploadingTagihanJumlah, 2, ',', '.') }}</span>
                     </div>
 
                     <div class="grid gap-1.5">

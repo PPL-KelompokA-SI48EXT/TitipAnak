@@ -2,8 +2,10 @@
 
 namespace App\Livewire\OrangTua;
 
+use App\Models\Pendaftaran;
 use App\Models\ProfilOrangTua;
 use App\Models\User;
+use App\Support\TagihanOtomatis;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -94,8 +96,67 @@ class ProfilSaya extends Component
         /** @var User $user */
         $user = auth()->user();
 
+        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) $user->id);
+
+        $langganan = Pendaftaran::query()
+            ->where('orang_tua_id', $user->id)
+            ->with([
+                'paketLayanan:id,nama,kelompok_usia_id,harga,durasi_hari',
+                'paketLayanan.kelompokUsia:id,nama',
+                'anak:id,pendaftaran_id,nama_lengkap,status',
+                'tagihan' => fn ($q) => $q->orderByDesc('berlaku_sampai')->orderByDesc('id'),
+            ])
+            ->latest('id')
+            ->get()
+            ->map(function (Pendaftaran $pendaftaran) {
+                $lunasTerakhir = $pendaftaran->tagihan
+                    ->first(fn ($t) => $t->status === 'lunas' && $t->berlaku_sampai !== null);
+                $belumLunas = $pendaftaran->tagihan->firstWhere('status', 'belum_lunas');
+
+                $statusLangganan = 'menunggu';
+                $labelDurasi = $pendaftaran->labelStatus();
+                $badgeWarna = 'bg-yellow';
+                $berlakuSampai = $lunasTerakhir?->berlaku_sampai;
+
+                if ($berlakuSampai !== null) {
+                    if ($berlakuSampai->gt(today())) {
+                        $sisaHari = (int) today()->diffInDays($berlakuSampai);
+                        $statusLangganan = 'aktif';
+                        $labelDurasi = "Sisa langganan Anda {$sisaHari} hari lagi";
+                        $badgeWarna = 'bg-mint';
+                    } elseif ($berlakuSampai->isToday()) {
+                        $statusLangganan = 'berakhir_hari_ini';
+                        $labelDurasi = 'Masa langganan berakhir hari ini';
+                        $badgeWarna = 'bg-yellow';
+                    } else {
+                        $statusLangganan = 'expired';
+                        $labelDurasi = 'Langganan berakhir (expired)';
+                        $badgeWarna = 'bg-coral';
+                    }
+                } elseif ($belumLunas !== null) {
+                    $statusLangganan = 'menunggu_pembayaran';
+                    $labelDurasi = 'Menunggu pembayaran tagihan';
+                    $badgeWarna = 'bg-yellow';
+                }
+
+                return [
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'nama_paket' => $pendaftaran->paketLayanan?->nama ?? '—',
+                    'kelompok_usia' => $pendaftaran->paketLayanan?->kelompokUsia?->nama ?? 'Semua usia',
+                    'harga' => (float) ($pendaftaran->paketLayanan?->harga ?? 0),
+                    'durasi_hari' => (int) ($pendaftaran->paketLayanan?->durasi_hari ?? 30),
+                    'nama_anak' => $pendaftaran->anak?->nama_lengkap ?? 'Belum diisi',
+                    'status_langganan' => $statusLangganan,
+                    'label_durasi' => $labelDurasi,
+                    'badge_warna' => $badgeWarna,
+                    'berlaku_sampai' => $berlakuSampai,
+                    'ada_tagihan_belum_lunas' => $belumLunas !== null,
+                ];
+            });
+
         return view('livewire.orang-tua.profil-saya', [
             'profil' => $user->profilOrangTua()->first(),
+            'langganan' => $langganan,
         ]);
     }
 }

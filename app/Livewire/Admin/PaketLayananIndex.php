@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\KelompokUsia;
 use App\Models\PaketLayanan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -14,9 +16,13 @@ class PaketLayananIndex extends Component
 {
     public ?int $editingId = null;
 
+    public string $editKelompokUsiaId = '';
+
     public string $editDeskripsi = '';
 
     public string $editHarga = '';
+
+    public string $editDurasiHari = '30';
 
     public bool $editAktif = true;
 
@@ -30,8 +36,10 @@ class PaketLayananIndex extends Component
     protected function editRules(): array
     {
         return [
+            'editKelompokUsiaId' => ['nullable', 'integer', Rule::exists('kelompok_usia', 'id')],
             'editDeskripsi' => ['nullable', 'string'],
             'editHarga' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:9999999999.99'],
+            'editDurasiHari' => ['required', 'integer', 'min:1', 'max:365'],
             'editAktif' => ['boolean'],
         ];
     }
@@ -42,8 +50,10 @@ class PaketLayananIndex extends Component
     protected function validationAttributes(): array
     {
         return [
+            'editKelompokUsiaId' => 'kelompok usia',
             'editDeskripsi' => 'deskripsi',
             'editHarga' => 'tarif',
+            'editDurasiHari' => 'durasi layanan',
             'editAktif' => 'status aktif',
         ];
     }
@@ -55,8 +65,10 @@ class PaketLayananIndex extends Component
         $paket = PaketLayanan::findOrFail($paketId);
 
         $this->editingId = $paket->id;
+        $this->editKelompokUsiaId = $paket->kelompok_usia_id ? (string) $paket->kelompok_usia_id : '';
         $this->editDeskripsi = $paket->deskripsi ?? '';
         $this->editHarga = (string) $paket->harga;
+        $this->editDurasiHari = (string) ($paket->durasi_hari ?? 30);
         $this->editAktif = $paket->aktif;
         $this->resetValidation();
     }
@@ -70,8 +82,12 @@ class PaketLayananIndex extends Component
         $paket = PaketLayanan::findOrFail($this->editingId);
 
         $paket->update([
+            'kelompok_usia_id' => $data['editKelompokUsiaId'] !== '' && $data['editKelompokUsiaId'] !== null
+                ? (int) $data['editKelompokUsiaId']
+                : null,
             'deskripsi' => $data['editDeskripsi'] !== '' ? $data['editDeskripsi'] : null,
             'harga' => $data['editHarga'],
+            'durasi_hari' => (int) $data['editDurasiHari'],
             'aktif' => $data['editAktif'],
         ]);
 
@@ -83,7 +99,8 @@ class PaketLayananIndex extends Component
     {
         abort_unless(auth()->user()?->can('kelola master data'), 403);
 
-        $this->reset('editingId', 'editDeskripsi', 'editHarga');
+        $this->reset('editingId', 'editKelompokUsiaId', 'editDeskripsi', 'editHarga');
+        $this->editDurasiHari = '30';
         $this->editAktif = true;
         $this->resetValidation();
     }
@@ -170,7 +187,9 @@ class PaketLayananIndex extends Component
     public function render(): View
     {
         return view('livewire.admin.paket-layanan-index', [
+            'kelompokUsia' => KelompokUsia::query()->orderBy('usia_min_bulan')->get(['id', 'nama', 'usia_min_bulan', 'usia_maks_bulan']),
             'paketLayanan' => PaketLayanan::query()
+                ->with('kelompokUsia:id,nama,usia_min_bulan,usia_maks_bulan')
                 ->orderByDesc('aktif')
                 ->orderBy('nama')
                 ->orderBy('id')

@@ -93,33 +93,33 @@ Catatan: ini rencana, sesuaikan kalau progres di lapangan berbeda. Semua story P
 [Selasa, 1 Des] (TERKIRIM 2 Des)
 28. /report saya sudah mengerjakan testing ulang PBI-15 (jadwal kegiatan dan jadwal anak untuk orang tua) | saya akan mengerjakan testing ulang PBI-16 (presensi, rekap kehadiran, dan kabar hari ini) | tidak ada blockers
 
-[Rabu, 2 Des]
+[Rabu, 2 Des] (TERKIRIM 3 Des)
 29. /report saya sudah mengerjakan testing ulang PBI-16 (presensi, rekap kehadiran, dan kabar hari ini) | saya akan mengerjakan testing dashboard Admin, Pengasuh, dan Orang Tua (PBI-20) | tidak ada blockers
 
-[Kamis, 3 Des]
+[Kamis, 3 Des] (TERKIRIM 4 Des)
 30. /report saya sudah mengerjakan testing dashboard Admin, Pengasuh, dan Orang Tua (PBI-20) | saya akan mengerjakan integration testing lintas PBI (pendaftaran, data anak, jadwal shift, presensi, dan tagihan) | tidak ada blockers
 
-[Jumat, 4 Des]
+[Jumat, 4 Des] (TERKIRIM 5 Des)
 31. /report saya sudah mengerjakan integration testing lintas PBI (pendaftaran, data anak, jadwal shift, presensi, dan tagihan) | saya akan mengerjakan perbaikan bug hasil integration testing | tidak ada blockers
 
-[Sabtu, 5 Des]
+[Sabtu, 5 Des] (TERKIRIM 7 Des)
 32. /report saya sudah mengerjakan perbaikan bug hasil integration testing | saya akan mengerjakan pengecekan hak akses menu dan halaman untuk tiap peran | tidak ada blockers
 
 --- Minggu 07 Des ---
 
-[Senin, 7 Des]
+[Senin, 7 Des] (TERKIRIM 8 Des)
 33. /report saya sudah mengerjakan pengecekan hak akses menu dan halaman untuk tiap peran | saya akan mengerjakan penyempurnaan tampilan (UI polish dan responsif) halaman PBI-14, 15, dan 16 | tidak ada blockers
 
-[Selasa, 8 Des]
+[Selasa, 8 Des] (TERKIRIM 9 Des)
 34. /report saya sudah mengerjakan penyempurnaan tampilan (UI polish dan responsif) halaman PBI-14, 15, dan 16 | saya akan mengerjakan penyempurnaan tampilan (UI polish dan responsif) dashboard dan Kabar Hari Ini | tidak ada blockers
 
-[Rabu, 9 Des]
+[Rabu, 9 Des] (TERKIRIM 10 Des)
 35. /report saya sudah mengerjakan penyempurnaan tampilan (UI polish dan responsif) dashboard dan Kabar Hari Ini | saya akan mengerjakan persiapan data demo (seeder) dan skenario demo | tidak ada blockers
 
-[Kamis, 10 Des]
+[Kamis, 10 Des] (TERKIRIM 11 Des)
 36. /report saya sudah mengerjakan persiapan data demo (seeder) dan skenario demo | saya akan mengerjakan uji coba alur demo | tidak ada blockers
 
-[Jumat, 11 Des]
+[Jumat, 11 Des] (TERKIRIM 12 Des)
 37. /report saya sudah mengerjakan uji coba alur demo | saya akan mengerjakan perbaikan hasil uji coba alur demo | tidak ada blockers
 
 [Sabtu, 12 Des]

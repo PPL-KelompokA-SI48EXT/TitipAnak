@@ -12,13 +12,6 @@ class PenjemputTerdaftar extends Model
 {
     protected $table = 'penjemput_terdaftar';
 
-    protected function casts(): array
-    {
-        return [
-            'aktif' => 'boolean',
-        ];
-    }
-
     public function anak(): BelongsTo
     {
         return $this->belongsTo(Anak::class);
@@ -27,5 +20,12 @@ class PenjemputTerdaftar extends Model
     public function scopeAktif(Builder $query): void
     {
         $query->where('aktif', true);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'aktif' => 'boolean',
+        ];
     }
 }

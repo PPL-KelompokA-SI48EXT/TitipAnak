@@ -4,7 +4,6 @@ namespace App\Livewire\OrangTua;
 
 use App\Models\Anak;
 use App\Models\Kehadiran;
-use App\Models\LampiranLaporan;
 use App\Models\LaporanHarian;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -72,8 +71,7 @@ class LaporanAnakIndex extends Component
 
         // Ambil semua anak aktif milik orang tua yang sedang login
         $daftarAnak = Anak::query()
-            ->where('orang_tua_id', $user->id)
-            ->where('status', 'aktif')
+            ->aktifDariOrangTua($user)
             ->with('kelompokUsia:id,nama')
             ->orderBy('nama_lengkap')
             ->get();

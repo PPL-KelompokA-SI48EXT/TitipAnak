@@ -253,7 +253,7 @@ class Dashboard extends Component
 
         TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) $user->id);
 
-        $anak = Anak::query()->where('orang_tua_id', $user->id)->where('status', 'aktif')->with('kelompokUsia:id,nama')->orderBy('nama_lengkap')->get();
+        $anak = Anak::query()->aktifDariOrangTua($user)->with('kelompokUsia:id,nama')->orderBy('nama_lengkap')->get();
         $kehadiran = $this->kehadiranHariIni($anak, $hariIni);
         $pendaftaran = Pendaftaran::query()->where('orang_tua_id', $user->id)->latest('id')->get(['id', 'status']);
         $tagihan = Tagihan::query()

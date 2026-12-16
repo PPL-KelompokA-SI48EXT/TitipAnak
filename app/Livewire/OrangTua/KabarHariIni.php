@@ -115,8 +115,7 @@ class KabarHariIni extends Component
     private function anakAktif(User $orangTua): Collection
     {
         return Anak::query()
-            ->where('orang_tua_id', $orangTua->id)
-            ->where('status', 'aktif')
+            ->aktifDariOrangTua($orangTua)
             ->with('kelompokUsia:id,nama')
             ->orderBy('nama_lengkap')
             ->get();

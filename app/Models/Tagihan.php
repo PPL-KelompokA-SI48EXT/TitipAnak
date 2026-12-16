@@ -5,8 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable([
     'pendaftaran_id',
@@ -41,6 +45,87 @@ class Tagihan extends Model
     public function pendaftaran(): BelongsTo
     {
         return $this->belongsTo(Pendaftaran::class);
+    }
+
+    public function pembayaran(): HasMany
+    {
+        return $this->hasMany(Pembayaran::class);
+    }
+
+    /**
+     * Temukan tagihan milik orang tua yang siap menerima unggahan bukti pembayaran.
+     */
+    public static function temukanDapatDiunggahOleh(int $id, int $orangTuaId): self
+    {
+        return static::query()
+            ->whereKey($id)
+            ->where('status', 'belum_lunas')
+            ->whereHas('pendaftaran', fn ($q) => $q->where('orang_tua_id', $orangTuaId))
+            ->whereDoesntHave('pembayaran', fn ($q) => $q->whereIn('status', ['menunggu', 'terverifikasi']))
+            ->firstOrFail();
+    }
+
+    /**
+     * Ambil daftar tagihan milik orang tua beserta ringkasan status pembayarannya.
+     */
+    public static function daftarUntukOrangTua(int $orangTuaId): Collection
+    {
+        $query = self::queryDasarOrangTua($orangTuaId);
+
+        foreach (self::subqueryPembayaranOrangTua() as $alias => $subquery) {
+            $query->selectSub($subquery, $alias);
+        }
+
+        return $query
+            ->orderByDesc('t.diterbitkan_pada')
+            ->orderByDesc('t.id')
+            ->get();
+    }
+
+    private static function queryDasarOrangTua(int $orangTuaId): QueryBuilder
+    {
+        return DB::table('tagihan as t')
+            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
+            ->where('p.orang_tua_id', $orangTuaId)
+            ->whereNull('p.deleted_at')
+            ->whereNull('t.deleted_at')
+            ->select([
+                't.id', 't.nomor_tagihan', 't.jumlah', 't.status', 't.jenis',
+                't.diterbitkan_pada', 't.jatuh_tempo', 't.berlaku_mulai',
+                't.berlaku_sampai', 'pl.nama as nama_paket',
+            ]);
+    }
+
+    /**
+     * @return array<string, QueryBuilder>
+     */
+    private static function subqueryPembayaranOrangTua(): array
+    {
+        return [
+            'jumlah_pembayaran_aktif' => DB::table('pembayaran')
+                ->selectRaw('count(*)')
+                ->whereColumn('pembayaran.tagihan_id', 't.id')
+                ->whereIn('status', ['menunggu', 'terverifikasi']),
+            'pembayaran_menunggu_id' => self::subqueryPembayaranTerbaru('id', 'menunggu'),
+            'status_pembayaran_terakhir' => self::subqueryPembayaranTerbaru('status'),
+            'catatan_penolakan_terakhir' => self::subqueryPembayaranTerbaru('catatan', 'ditolak'),
+        ];
+    }
+
+    private static function subqueryPembayaranTerbaru(string $kolom, ?string $status = null): QueryBuilder
+    {
+        $query = DB::table('pembayaran')
+            ->select($kolom)
+            ->whereColumn('pembayaran.tagihan_id', 't.id')
+            ->orderByDesc('id')
+            ->limit(1);
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        return $query;
     }
 
     public static function buatNomorBaru(): string

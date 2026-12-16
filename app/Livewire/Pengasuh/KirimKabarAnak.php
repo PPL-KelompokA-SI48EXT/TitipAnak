@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -90,8 +91,40 @@ class KirimKabarAnak extends Component
             $this->jenis = 'insiden';
         }
 
-        $insidenBaru = $this->jenis === 'insiden' && $sebelumnya === null;
-        $data = $this->validate([
+        $data = $this->validasiKirim($this->jenis === 'insiden' && $sebelumnya === null);
+
+        $waktu = now();
+        $anak = Anak::query()->diasuhOleh($pengasuh, $waktu)->find($data['anakId']);
+        abort_unless($anak, 403);
+
+        $insiden = $data['jenis'] === 'insiden';
+        abort_if($insiden && ! $pengasuh->can('buat laporan insiden'), 403);
+
+        if (! $this->terapkanJamKejadian($data['jamKejadian'] ?? null, $waktu)) {
+            return;
+        }
+
+        $isi = [
+            'anak_id' => $anak->id,
+            'pengasuh_id' => $pengasuh->id,
+            'waktu_kejadian' => $waktu,
+            'judul' => trim($data['judul']),
+            'catatan' => filled($data['catatan']) ? trim($data['catatan']) : null,
+            'tindakan' => $insiden && filled($data['tindakan']) ? trim($data['tindakan']) : null,
+            'kondisi' => $insiden ? trim($data['kondisi']) : null,
+        ];
+
+        if (! $this->sudahDikirim($pengasuh->id) && ! $this->simpanKabar($isi, $sebelumnya, $insiden)) {
+            return;
+        }
+
+        $this->selesaiKirim($anak);
+    }
+
+    /** @return array<string, mixed> */
+    private function validasiKirim(bool $insidenBaru): array
+    {
+        return $this->validate([
             'anakId' => ['required', 'integer'],
             'jenis' => ['required', 'in:aktivitas,insiden'],
             'judul' => ['required', 'string', 'max:150', 'regex:/\S/u'],
@@ -101,72 +134,74 @@ class KirimKabarAnak extends Component
             'jamKejadian' => ['exclude_unless:jenis,insiden', 'nullable', 'date_format:H:i'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], attributes: ['anakId' => 'anak']);
+    }
 
-        $waktu = now();
-        $anak = Anak::query()->diasuhOleh($pengasuh, $waktu)->find($data['anakId']);
-        abort_unless($anak, 403);
-
-        $insiden = $data['jenis'] === 'insiden';
-        abort_if($insiden && ! $pengasuh->can('buat laporan insiden'), 403);
-
-        if (filled($data['jamKejadian'] ?? null)) {
-            if ($data['jamKejadian'] > $waktu->format('H:i')) {
-                $this->addError('jamKejadian', 'Jam kejadian tidak boleh melewati jam sekarang.');
-
-                return;
-            }
-
-            $waktu->setTimeFromTimeString($data['jamKejadian']);
+    /** Pasang jam kejadian ke $waktu; false (dan pesan galat) bila jamnya melewati jam sekarang. */
+    private function terapkanJamKejadian(?string $jam, Carbon $waktu): bool
+    {
+        if (! filled($jam)) {
+            return true;
         }
 
-        $judul = trim($data['judul']);
-        $catatan = filled($data['catatan']) ? trim($data['catatan']) : null;
-        $tindakan = $insiden && filled($data['tindakan']) ? trim($data['tindakan']) : null;
-        $kondisi = $insiden ? trim($data['kondisi']) : null;
-        if (! $this->sudahDikirim($pengasuh)) {
-            $pathFoto = $this->foto?->storeAs('kabar-anak', Str::uuid().'.'.$this->foto->extension(), 'local');
-            if ($pathFoto === false) {
-                $this->addError('foto', 'Foto gagal disimpan. Silakan coba lagi.');
+        if ($jam > $waktu->format('H:i')) {
+            $this->addError('jamKejadian', 'Jam kejadian tidak boleh melewati jam sekarang.');
 
-                return;
+            return false;
+        }
+
+        $waktu->setTimeFromTimeString($jam);
+
+        return true;
+    }
+
+    /**
+     * Simpan foto (bila ada) dan kabar beserta laporan insiden-nya dalam satu transaksi.
+     * Mengembalikan false bila foto gagal disimpan.
+     *
+     * @param  array{anak_id: int, pengasuh_id: int, waktu_kejadian: Carbon, judul: string, catatan: ?string, tindakan: ?string, kondisi: ?string}  $isi
+     */
+    private function simpanKabar(array $isi, ?LaporanInsiden $sebelumnya, bool $insiden): bool
+    {
+        $pathFoto = $this->foto?->storeAs('kabar-anak', Str::uuid().'.'.$this->foto->extension(), 'local');
+        if ($pathFoto === false) {
+            $this->addError('foto', 'Foto gagal disimpan. Silakan coba lagi.');
+
+            return false;
+        }
+
+        try {
+            DB::transaction(function () use ($isi, $sebelumnya, $insiden, $pathFoto): void {
+                $laporan = $sebelumnya ?? ($insiden ? LaporanInsiden::create([
+                    'anak_id' => $isi['anak_id'],
+                    'pengasuh_id' => $isi['pengasuh_id'],
+                    'waktu_kejadian' => $isi['waktu_kejadian'],
+                    'judul' => $isi['judul'],
+                    'deskripsi' => $isi['catatan'],
+                    'tindakan' => $isi['tindakan'],
+                ]) : null);
+
+                KabarAnak::create([
+                    'laporan_insiden_id' => $laporan?->id,
+                    'token_kirim' => $this->tokenKirim,
+                    'perkembangan' => $sebelumnya !== null,
+                    'path_foto' => $pathFoto,
+                ] + $isi);
+            });
+        } catch (Throwable $exception) {
+            if ($pathFoto !== null) {
+                Storage::disk('local')->delete($pathFoto);
             }
 
-            try {
-                DB::transaction(function () use ($anak, $pengasuh, $insiden, $sebelumnya, $waktu, $judul, $catatan, $tindakan, $kondisi, $pathFoto): void {
-                    $laporan = $sebelumnya ?? ($insiden ? LaporanInsiden::create([
-                        'anak_id' => $anak->id,
-                        'pengasuh_id' => $pengasuh->id,
-                        'waktu_kejadian' => $waktu,
-                        'judul' => $judul,
-                        'deskripsi' => $catatan,
-                        'tindakan' => $tindakan,
-                    ]) : null);
-
-                    KabarAnak::create([
-                        'anak_id' => $anak->id,
-                        'pengasuh_id' => $pengasuh->id,
-                        'laporan_insiden_id' => $laporan?->id,
-                        'token_kirim' => $this->tokenKirim,
-                        'judul' => $judul,
-                        'catatan' => $catatan,
-                        'tindakan' => $tindakan,
-                        'kondisi' => $kondisi,
-                        'perkembangan' => $sebelumnya !== null,
-                        'waktu_kejadian' => $waktu,
-                        'path_foto' => $pathFoto,
-                    ]);
-                });
-            } catch (Throwable $exception) {
-                if ($pathFoto !== null) {
-                    Storage::disk('local')->delete($pathFoto);
-                }
-
-                if (! ($exception instanceof UniqueConstraintViolationException && $this->sudahDikirim($pengasuh))) {
-                    throw $exception;
-                }
+            if (! ($exception instanceof UniqueConstraintViolationException && $this->sudahDikirim($isi['pengasuh_id']))) {
+                throw $exception;
             }
         }
 
+        return true;
+    }
+
+    private function selesaiKirim(Anak $anak): void
+    {
         $this->reset('jenis', 'judul', 'catatan', 'tindakan', 'kondisi', 'jamKejadian', 'foto');
         $this->tokenKirim = (string) Str::uuid();
         session()->flash('sukses', 'Kabar sudah dikirim ke orang tua '.$anak->nama_lengkap.'.');
@@ -207,9 +242,9 @@ class KirimKabarAnak extends Component
         return $user;
     }
 
-    private function sudahDikirim(User $pengasuh): bool
+    private function sudahDikirim(int $pengasuhId): bool
     {
-        return KabarAnak::query()->where('token_kirim', $this->tokenKirim)->where('pengasuh_id', $pengasuh->id)->exists();
+        return KabarAnak::query()->where('token_kirim', $this->tokenKirim)->where('pengasuh_id', $pengasuhId)->exists();
     }
 
     private function anakDiasuh(User $pengasuh): Builder

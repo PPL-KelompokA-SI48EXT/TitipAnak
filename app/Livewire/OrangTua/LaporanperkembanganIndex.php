@@ -82,8 +82,7 @@ class LaporanPerkembanganIndex extends Component
         $user = auth()->user();
 
         $daftarAnak = Anak::query()
-            ->where('orang_tua_id', $user->id)
-            ->where('status', 'aktif')
+            ->aktifDariOrangTua($user)
             ->with('kelompokUsia:id,nama')
             ->orderBy('nama_lengkap')
             ->get();

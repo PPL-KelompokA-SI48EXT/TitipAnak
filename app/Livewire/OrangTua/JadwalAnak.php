@@ -26,8 +26,7 @@ class JadwalAnak extends Component
         $hariIni = today();
 
         $anak = Anak::query()
-            ->where('orang_tua_id', $orangTua->id)
-            ->where('status', 'aktif')
+            ->aktifDariOrangTua($orangTua)
             ->with('kelompokUsia:id,nama')
             ->orderBy('nama_lengkap')
             ->get();

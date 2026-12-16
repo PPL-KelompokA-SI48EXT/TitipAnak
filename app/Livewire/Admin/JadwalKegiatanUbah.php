@@ -43,7 +43,12 @@ class JadwalKegiatanUbah extends JadwalKegiatanBuat
         $hari = ($data['hari'] ?? '') === '' ? null : (int) $data['hari'];
 
         // Kegiatan ini sendiri dikecualikan, supaya mengubah catatan saja tidak dianggap bentrok.
-        if (JadwalKegiatan::bertabrakan((int) $data['kelompok_usia_id'], $hari, $mulai, $selesai, $this->kegiatanId)->exists()) {
+        $bentrok = JadwalKegiatan::untukKelompok((int) $data['kelompok_usia_id'])
+            ->bertabrakan($hari, $mulai, $selesai)
+            ->whereKeyNot($this->kegiatanId)
+            ->exists();
+
+        if ($bentrok) {
             $this->addError('jam_mulai', 'Kelompok usia ini sudah punya kegiatan yang bertabrakan pada hari dan jam tersebut.');
 
             return;

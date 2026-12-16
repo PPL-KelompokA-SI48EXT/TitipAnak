@@ -34,18 +34,26 @@ class JadwalKegiatan extends Model
         $query->where(fn (Builder $q) => $q->whereNull('hari')->orWhere('hari', $tanggal->dayOfWeekIso));
     }
 
-    /** Kegiatan yang jamnya bertabrakan dengan rentang [$mulai, $selesai) pada hari yang beririsan. */
-    public function scopeBertabrakan(Builder $query, int $kelompokId, ?int $hari, string $mulai, string $selesai, ?int $kecualiId = null): void
+    /** Kegiatan milik kelompok usia tertentu. */
+    public function scopeUntukKelompok(Builder $query, int $kelompokId): void
+    {
+        $query->where('kelompok_usia_id', $kelompokId);
+    }
+
+    /**
+     * Kegiatan yang jamnya bertabrakan dengan rentang [$mulai, $selesai) pada hari yang beririsan.
+     * Gabungkan dengan untukKelompok() dan whereKeyNot() untuk membatasi kelompok / mengecualikan satu kegiatan.
+     */
+    public function scopeBertabrakan(Builder $query, ?int $hari, string $mulai, string $selesai): void
     {
         // Kolom time disimpan H:i:s; samakan format agar perbandingan teks akurat.
         $mulai = strlen($mulai) === 5 ? $mulai.':00' : $mulai;
         $selesai = strlen($selesai) === 5 ? $selesai.':00' : $selesai;
 
-        $query->where('kelompok_usia_id', $kelompokId)
+        $query
             ->when($hari !== null, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('hari')->orWhere('hari', $hari)))
             ->where('jam_mulai', '<', $selesai)
-            ->where('jam_selesai', '>', $mulai)
-            ->when($kecualiId !== null, fn (Builder $q) => $q->whereKeyNot($kecualiId));
+            ->where('jam_selesai', '>', $mulai);
     }
 
     /**

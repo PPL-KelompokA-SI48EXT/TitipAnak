@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 #[Fillable([
     'anak_id', 'tanggal', 'check_in_pada', 'kondisi_check_in', 'check_in_oleh_id',
@@ -102,30 +103,50 @@ class Kehadiran extends Model
      * Diurutkan dari yang paling sering hadir, lalu nama.
      *
      * @param  array{dari?: ?CarbonInterface, sampai?: ?CarbonInterface, kelompok?: ?int, q?: ?string}  $filter
-     * @return \Illuminate\Support\Collection<int, array<string, mixed>>
+     * @return Collection<int, array<string, mixed>>
      */
-    public static function ringkasanPerAnak(array $filter = []): \Illuminate\Support\Collection
+    public static function ringkasanPerAnak(array $filter = []): Collection
     {
         return static::rekap($filter)->get()
             ->groupBy('anak_id')
-            ->map(function ($catatan) {
-                $anak = $catatan->first()->anak;
-                $selesai = $catatan->filter(fn (Kehadiran $k) => $k->check_out_pada !== null);
-                $rataMenitDatang = $catatan->avg(fn (Kehadiran $k) => $k->check_in_pada->hour * 60 + $k->check_in_pada->minute);
-                $rataMenitDi = $selesai->avg(fn (Kehadiran $k) => $k->check_in_pada->diffInMinutes($k->check_out_pada, true));
-
-                return [
-                    'anak_id' => $anak?->id,
-                    'nama' => $anak?->nama_lengkap ?? '—',
-                    'kelompok' => $anak?->kelompokUsia?->nama,
-                    'hari_hadir' => $catatan->count(),
-                    'belum_pulang' => $catatan->count() - $selesai->count(),
-                    'rata_jam_datang' => $rataMenitDatang === null ? null : sprintf('%02d:%02d', intdiv((int) round($rataMenitDatang), 60), (int) round($rataMenitDatang) % 60),
-                    'rata_menit_di_tempat' => $rataMenitDi === null ? null : (int) round($rataMenitDi),
-                ];
-            })
+            ->map(fn ($catatan) => static::ringkasAnak($catatan))
             ->sortBy([['hari_hadir', 'desc'], ['nama', 'asc']])
             ->values();
+    }
+
+    /**
+     * Ringkasan satu anak dari seluruh catatan kehadirannya.
+     *
+     * @param  Collection<int, Kehadiran>  $catatan
+     * @return array<string, mixed>
+     */
+    private static function ringkasAnak(Collection $catatan): array
+    {
+        $anak = $catatan->first()->anak;
+        $rataMenitDatang = $catatan->avg(fn (Kehadiran $k) => $k->menitDatang());
+        $rataMenitDi = $catatan->avg(fn (Kehadiran $k) => $k->menitDiTempat());
+
+        return [
+            'anak_id' => $anak?->id,
+            'nama' => $anak?->nama_lengkap ?? '—',
+            'kelompok' => $anak?->kelompokUsia?->nama,
+            'hari_hadir' => $catatan->count(),
+            'belum_pulang' => $catatan->reject(fn (Kehadiran $k) => $k->sudahPulang())->count(),
+            'rata_jam_datang' => $rataMenitDatang === null ? null : sprintf('%02d:%02d', intdiv((int) round($rataMenitDatang), 60), (int) round($rataMenitDatang) % 60),
+            'rata_menit_di_tempat' => $rataMenitDi === null ? null : (int) round($rataMenitDi),
+        ];
+    }
+
+    /** Jam check-in dalam menit sejak 00:00. */
+    public function menitDatang(): int
+    {
+        return $this->check_in_pada->hour * 60 + $this->check_in_pada->minute;
+    }
+
+    /** Lama di tempat dalam menit; null bila belum check-out. */
+    public function menitDiTempat(): ?float
+    {
+        return $this->sudahPulang() ? $this->check_in_pada->diffInMinutes($this->check_out_pada, true) : null;
     }
 
     /** Anak sudah check-in tetapi belum check-out. */

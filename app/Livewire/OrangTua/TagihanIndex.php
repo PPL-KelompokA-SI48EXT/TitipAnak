@@ -2,7 +2,7 @@
 
 namespace App\Livewire\OrangTua;
 
-use App\Support\TagihanOtomatis;
+use App\Models\Pendaftaran;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -162,7 +162,7 @@ class TagihanIndex extends Component
 
     public function render(): View
     {
-        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) auth()->id());
+        Pendaftaran::terbitkanPerpanjanganYangHabis((int) auth()->id());
 
         return view('livewire.orang-tua.tagihan-index', [
             'rekening' => config('titipanak.rekening_pembayaran'),

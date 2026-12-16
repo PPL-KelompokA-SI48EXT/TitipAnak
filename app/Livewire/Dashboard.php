@@ -14,7 +14,6 @@ use App\Models\Pendaftaran;
 use App\Models\Pengumuman;
 use App\Models\Tagihan;
 use App\Support\MenuHarian;
-use App\Support\TagihanOtomatis;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -195,7 +194,7 @@ class Dashboard extends Component
         $user = auth()->user();
         $hariIni = today();
 
-        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) $user->id);
+        Pendaftaran::terbitkanPerpanjanganYangHabis((int) $user->id);
 
         $anak = Anak::query()->where('orang_tua_id', $user->id)->where('status', 'aktif')->with('kelompokUsia:id,nama')->orderBy('nama_lengkap')->get();
         $kehadiran = Kehadiran::query()->whereIn('anak_id', $anak->modelKeys())->padaTanggal($hariIni)->get()->keyBy('anak_id');

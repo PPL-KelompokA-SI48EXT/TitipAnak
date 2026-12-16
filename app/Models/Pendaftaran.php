@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\TagihanOtomatis;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -146,7 +145,7 @@ class Pendaftaran extends Model
             $this->forceFill(['status' => 'menunggu_verifikasi', 'diajukan_pada' => $diajukanPada, 'updated_at' => $diajukanPada])
                 ->syncOriginal();
 
-            TagihanOtomatis::terbitkanUntukPendaftaran($this, 'awal');
+            $this->terbitkanTagihan('awal');
         }
 
         return $berubah;
@@ -207,6 +206,96 @@ class Pendaftaran extends Model
         }
 
         return $disetujui;
+    }
+
+    /**
+     * Terbitkan tagihan untuk pendaftaran ini jika belum memiliki tagihan aktif/awal.
+     */
+    public function terbitkanTagihan(string $jenis = 'awal'): ?Tagihan
+    {
+        $paket = $this->paketLayanan()->first();
+
+        if ($paket === null) {
+            return null;
+        }
+
+        if ($this->tagihan()->where('status', 'belum_lunas')->exists()) {
+            return null;
+        }
+
+        if ($jenis === 'awal' && $this->tagihan()->where('jenis', 'awal')->exists()) {
+            return null;
+        }
+
+        return $this->tagihan()->create([
+            'nomor_tagihan' => Tagihan::buatNomorBaru(),
+            'jumlah' => $paket->harga,
+            'status' => 'belum_lunas',
+            'jenis' => $jenis,
+            'diterbitkan_pada' => now(),
+            'jatuh_tempo' => today()->addDays($jenis === 'perpanjangan' ? 7 : 10),
+        ]);
+    }
+
+    /**
+     * Cek apakah pendaftaran membutuhkan tagihan perpanjangan karena masa langganan sudah berakhir.
+     */
+    public function butuhPerpanjangan(): bool
+    {
+        if ($this->tagihan()->where('status', 'belum_lunas')->exists()) {
+            return false;
+        }
+
+        $lunasTerakhir = $this->tagihan()
+            ->where('status', 'lunas')
+            ->whereNotNull('berlaku_sampai')
+            ->orderByDesc('berlaku_sampai')
+            ->orderByDesc('id')
+            ->first();
+
+        return $lunasTerakhir?->berlaku_sampai !== null && $lunasTerakhir->berlaku_sampai->lt(today());
+    }
+
+    /**
+     * Terbitkan tagihan perpanjangan otomatis bagi pendaftaran yang masa langganannya sudah habis.
+     */
+    public static function terbitkanPerpanjanganYangHabis(?int $orangTuaId = null): int
+    {
+        $query = static::query()
+            ->where('status', 'disetujui')
+            ->with('paketLayanan:id,harga,durasi_hari');
+
+        if ($orangTuaId !== null) {
+            $query->where('orang_tua_id', $orangTuaId);
+        }
+
+        $dibuat = 0;
+
+        foreach ($query->get() as $pendaftaran) {
+            if ($pendaftaran->butuhPerpanjangan() && $pendaftaran->terbitkanTagihan('perpanjangan') !== null) {
+                $dibuat++;
+            }
+        }
+
+        return $dibuat;
+    }
+
+    /**
+     * Setujui pendaftaran yang masih menunggu_verifikasi setelah bukti pembayaran diverifikasi.
+     */
+    public function setujuiDariPembayaran(int $adminId): void
+    {
+        if ($this->status !== 'menunggu_verifikasi') {
+            return;
+        }
+
+        $this->update([
+            'status' => 'disetujui',
+            'diverifikasi_oleh_id' => $adminId,
+            'diverifikasi_pada' => now(),
+        ]);
+
+        $this->anak?->aktifkanUntukPendaftaran($this->paketLayanan?->kelompok_usia_id);
     }
 
     /**

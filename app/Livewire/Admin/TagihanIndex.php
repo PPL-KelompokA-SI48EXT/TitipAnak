@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Tagihan;
-use App\Support\TagihanOtomatis;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -159,7 +158,7 @@ class TagihanIndex extends Component
 
         Tagihan::create([
             'pendaftaran_id' => $pendaftaran->id,
-            'nomor_tagihan' => $this->nomorTagihan(),
+            'nomor_tagihan' => Tagihan::buatNomorBaru(),
             'jumlah' => $pendaftaran->harga,
             'status' => 'belum_lunas',
             'diterbitkan_pada' => now(),
@@ -189,15 +188,6 @@ class TagihanIndex extends Component
         abort_if($pendaftaran === null, 404);
 
         return $pendaftaran;
-    }
-
-    protected function nomorTagihan(): string
-    {
-        do {
-            $nomor = 'TGH-'.now()->format('Ym').'-'.str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
-        } while (Tagihan::withTrashed()->where('nomor_tagihan', $nomor)->exists());
-
-        return $nomor;
     }
 
     public function lihatBukti(int $id): void
@@ -268,7 +258,10 @@ class TagihanIndex extends Component
                     'updated_at' => now(),
                 ]);
 
-            TagihanOtomatis::selesaikanVerifikasiTagihan($pembayaran->tagihan_id, (int) auth()->id());
+            Tagihan::query()
+                ->with(['pendaftaran.paketLayanan', 'pendaftaran.anak'])
+                ->find($pembayaran->tagihan_id)
+                ?->lunasiDariVerifikasi((int) auth()->id());
         });
 
         $this->batalVerifikasi();

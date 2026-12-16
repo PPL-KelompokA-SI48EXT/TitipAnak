@@ -5,7 +5,6 @@ namespace App\Livewire\OrangTua;
 use App\Models\Pendaftaran;
 use App\Models\ProfilOrangTua;
 use App\Models\User;
-use App\Support\TagihanOtomatis;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -96,7 +95,7 @@ class ProfilSaya extends Component
         /** @var User $user */
         $user = auth()->user();
 
-        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) $user->id);
+        Pendaftaran::terbitkanPerpanjanganYangHabis((int) $user->id);
 
         $langganan = Pendaftaran::query()
             ->where('orang_tua_id', $user->id)

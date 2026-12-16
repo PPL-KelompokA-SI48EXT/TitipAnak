@@ -181,4 +181,55 @@ class Tagihan extends Model
 
         $this->pendaftaran?->setujuiDariPembayaran($adminId);
     }
+
+    public static function temukanBelumLunas(int $id): self
+    {
+        return static::query()
+            ->whereKey($id)
+            ->where('status', 'belum_lunas')
+            ->firstOrFail();
+    }
+
+    public static function temukanDapatDihapus(int $id): self
+    {
+        return static::query()
+            ->whereKey($id)
+            ->where('status', 'belum_lunas')
+            ->whereDoesntHave('pembayaran')
+            ->firstOrFail();
+    }
+
+    /**
+     * Ambil daftar tagihan untuk panel Admin beserta jumlah pembayaran dan pencarian opsional.
+     */
+    public static function daftarUntukAdmin(string $cari = ''): Collection
+    {
+        $query = DB::table('tagihan as t')
+            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
+            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
+            ->whereNull('t.deleted_at')
+            ->select([
+                't.id', 't.nomor_tagihan', 't.jumlah', 't.status',
+                't.diterbitkan_pada', 't.jatuh_tempo', 'p.id as pendaftaran_id',
+                'u.nama as nama_orang_tua', 'pl.nama as nama_paket',
+            ])
+            ->selectSub(
+                DB::table('pembayaran')
+                    ->selectRaw('count(*)')
+                    ->whereColumn('pembayaran.tagihan_id', 't.id'),
+                'jumlah_pembayaran'
+            )
+            ->orderByDesc('t.diterbitkan_pada')
+            ->orderByDesc('t.id');
+
+        if (trim($cari) !== '') {
+            $pola = '%'.trim($cari).'%';
+            $query->where(fn (QueryBuilder $q) => $q
+                ->where('t.nomor_tagihan', 'like', $pola)
+                ->orWhere('u.nama', 'like', $pola));
+        }
+
+        return $query->get();
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Livewire\Admin\PembayaranMasuk;
 use App\Livewire\Admin\TagihanIndex;
 use App\Models\PaketLayanan;
 use App\Models\User;
@@ -387,7 +388,7 @@ class TagihanIndexTest extends TestCase
         $this->buatPembayaran($tagihanId, 'menunggu', 1500000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->assertOk()
             ->assertSee('Bukti Pembayaran Masuk')
             ->assertSee($nomorTagihan)
@@ -411,7 +412,7 @@ class TagihanIndexTest extends TestCase
         $this->buatPembayaran($tagihan2, 'terverifikasi', 2000000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->assertViewHas('daftarPembayaran', fn ($list) => $list->count() === 2)
             ->set('filterPembayaran', 'menunggu')
             ->assertViewHas('daftarPembayaran', fn ($list) => $list->count() === 1 && $list->first()->nomor_tagihan === $nomor1)
@@ -431,7 +432,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000, $path);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('lihatBukti', $pembayaranId)
             ->assertSet('viewingPembayaranId', $pembayaranId)
             ->assertSee('Bukti Pembayaran Masuk')
@@ -453,7 +454,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000, $path);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('lihatBukti', $pembayaranId)
             ->assertSet('viewingPembayaranId', $pembayaranId)
             ->assertSee('Dokumen Bukti PDF')
@@ -471,7 +472,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000, $path);
 
         $response = Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('unduhBukti', $pembayaranId);
 
         $response->assertFileDownloaded();
@@ -484,7 +485,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('lihatBukti', $pembayaranId)
             ->assertSet('viewingPembayaranId', $pembayaranId)
             ->call('tutupLihatBukti')
@@ -494,12 +495,12 @@ class TagihanIndexTest extends TestCase
     public function test_melihat_atau_mengunduh_bukti_pembayaran_yang_tidak_ada_menghasilkan_404(): void
     {
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('lihatBukti', 99999)
             ->assertStatus(404);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('unduhBukti', 99999)
             ->assertStatus(404);
     }
@@ -526,7 +527,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('bukaKonfirmasiVerifikasi', $pembayaranId)
             ->assertSet('verifyingPembayaranId', $pembayaranId)
             ->assertSee('Verifikasi pembayaran?')
@@ -557,7 +558,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('bukaKonfirmasiVerifikasi', $pembayaranId)
             ->call('batalVerifikasi')
             ->assertSet('verifyingPembayaranId', null)
@@ -574,7 +575,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('bukaKonfirmasiTolak', $pembayaranId)
             ->assertSet('rejectingPembayaranId', $pembayaranId)
             ->assertSee('Tolak bukti pembayaran?')
@@ -603,7 +604,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('bukaKonfirmasiTolak', $pembayaranId)
             ->set('rejectingCatatan', '')
             ->call('tolakPembayaran')
@@ -619,7 +620,7 @@ class TagihanIndexTest extends TestCase
         $pembayaranId = $this->buatPembayaran($tagihanId, 'menunggu', 1500000);
 
         Livewire::actingAs($this->admin)
-            ->test(TagihanIndex::class)
+            ->test(PembayaranMasuk::class)
             ->call('bukaKonfirmasiTolak', $pembayaranId)
             ->call('batalTolak')
             ->assertSet('rejectingPembayaranId', null)
@@ -637,12 +638,12 @@ class TagihanIndexTest extends TestCase
             $pembayaranId = $this->buatPembayaran($tagihanId, $status, 1500000);
 
             Livewire::actingAs($this->admin)
-                ->test(TagihanIndex::class)
+                ->test(PembayaranMasuk::class)
                 ->call('bukaKonfirmasiVerifikasi', $pembayaranId)
                 ->assertStatus(404);
 
             Livewire::actingAs($this->admin)
-                ->test(TagihanIndex::class)
+                ->test(PembayaranMasuk::class)
                 ->call('bukaKonfirmasiTolak', $pembayaranId)
                 ->assertStatus(404);
         }

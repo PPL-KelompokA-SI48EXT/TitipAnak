@@ -2,13 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Pendaftaran;
 use App\Models\Tagihan;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 #[Title('Tagihan')]
 class TagihanIndex extends Component
@@ -25,25 +24,18 @@ class TagihanIndex extends Component
 
     public string $deletingTagihanNomor = '';
 
-    public ?int $viewingPembayaranId = null;
-
-    public string $filterPembayaran = '';
-
     public string $cariTagihan = '';
 
-    public ?int $verifyingPembayaranId = null;
+    #[On('pembayaran-diperbarui')]
+    public function segarkanDaftar(): void
+    {
+        // Re-render daftar tagihan dan pendaftaran saat status pembayaran diperbarui child component.
+    }
 
-    public string $verifyingNomorTagihan = '';
-
-    public float $verifyingJumlah = 0;
-
-    public string $verifyingCatatan = '';
-
-    public ?int $rejectingPembayaranId = null;
-
-    public string $rejectingNomorTagihan = '';
-
-    public string $rejectingCatatan = '';
+    protected function pastikanBolehKelola(): void
+    {
+        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+    }
 
     /**
      * @return array<string, mixed>
@@ -57,9 +49,8 @@ class TagihanIndex extends Component
 
     public function mulaiEditTagihan(int $id): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
-
-        $tagihan = $this->tagihanBelumLunas($id);
+        $this->pastikanBolehKelola();
+        $tagihan = Tagihan::temukanBelumLunas($id);
 
         $this->editingTagihanId = $tagihan->id;
         $this->editJumlah = number_format((float) $tagihan->jumlah, 2, '.', '');
@@ -67,7 +58,7 @@ class TagihanIndex extends Component
 
     public function batalEditTagihan(): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+        $this->pastikanBolehKelola();
 
         $this->reset('editingTagihanId', 'editJumlah');
         $this->resetValidation('editJumlah');
@@ -75,30 +66,20 @@ class TagihanIndex extends Component
 
     public function simpanEditTagihan(): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+        $this->pastikanBolehKelola();
         abort_if($this->editingTagihanId === null, 404);
 
         $data = $this->validate($this->editRules());
-        $tagihan = $this->tagihanBelumLunas($this->editingTagihanId);
-        $tagihan->update(['jumlah' => $data['editJumlah']]);
+        Tagihan::temukanBelumLunas($this->editingTagihanId)->update(['jumlah' => $data['editJumlah']]);
 
         $this->batalEditTagihan();
         session()->flash('sukses', 'Nominal tagihan berhasil diperbarui.');
     }
 
-    protected function tagihanBelumLunas(int $id): Tagihan
-    {
-        return Tagihan::query()
-            ->whereKey($id)
-            ->where('status', 'belum_lunas')
-            ->firstOrFail();
-    }
-
     public function bukaKonfirmasiHapusTagihan(int $id): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
-
-        $tagihan = $this->tagihanDapatDihapus($id);
+        $this->pastikanBolehKelola();
+        $tagihan = Tagihan::temukanDapatDihapus($id);
 
         $this->deletingTagihanId = $tagihan->id;
         $this->deletingTagihanNomor = $tagihan->nomor_tagihan;
@@ -106,37 +87,26 @@ class TagihanIndex extends Component
 
     public function batalHapusTagihan(): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+        $this->pastikanBolehKelola();
 
         $this->reset('deletingTagihanId', 'deletingTagihanNomor');
     }
 
     public function hapusTagihan(): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+        $this->pastikanBolehKelola();
         abort_if($this->deletingTagihanId === null, 404);
 
-        $tagihan = $this->tagihanDapatDihapus($this->deletingTagihanId);
-        $tagihan->delete();
+        Tagihan::temukanDapatDihapus($this->deletingTagihanId)->delete();
 
         $this->reset('deletingTagihanId', 'deletingTagihanNomor');
         session()->flash('sukses', 'Tagihan berhasil dihapus.');
     }
 
-    protected function tagihanDapatDihapus(int $id): Tagihan
-    {
-        $tagihan = Tagihan::query()->whereKey($id)->where('status', 'belum_lunas')->firstOrFail();
-
-        abort_if(DB::table('pembayaran')->where('tagihan_id', $tagihan->id)->exists(), 404);
-
-        return $tagihan;
-    }
-
     public function bukaKonfirmasiPenerbitan(int $id): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
-
-        $pendaftaran = $this->pendaftaranDisetujui($id);
+        $this->pastikanBolehKelola();
+        $pendaftaran = Pendaftaran::temukanDisetujuiUntukTagihan($id);
 
         $this->penerbitanId = $pendaftaran->id;
         $this->penerbitanNama = $pendaftaran->nama_orang_tua;
@@ -144,17 +114,17 @@ class TagihanIndex extends Component
 
     public function batalPenerbitan(): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+        $this->pastikanBolehKelola();
 
         $this->reset('penerbitanId', 'penerbitanNama');
     }
 
     public function terbitkan(): void
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
+        $this->pastikanBolehKelola();
         abort_if($this->penerbitanId === null, 404);
 
-        $pendaftaran = $this->pendaftaranDisetujui($this->penerbitanId);
+        $pendaftaran = Pendaftaran::temukanDisetujuiUntukTagihan($this->penerbitanId);
 
         Tagihan::create([
             'pendaftaran_id' => $pendaftaran->id,
@@ -169,320 +139,13 @@ class TagihanIndex extends Component
         session()->flash('sukses', 'Tagihan berhasil diterbitkan.');
     }
 
-    protected function pendaftaranDisetujui(int $id): object
-    {
-        $pendaftaran = DB::table('pendaftaran as p')
-            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
-            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
-            ->where('p.id', $id)
-            ->where('p.status', 'disetujui')
-            ->whereNull('p.deleted_at')
-            ->select([
-                'p.id',
-                'u.nama as nama_orang_tua',
-                'pl.nama as nama_paket',
-                'pl.harga',
-            ])
-            ->first();
-
-        abort_if($pendaftaran === null, 404);
-
-        return $pendaftaran;
-    }
-
-    public function lihatBukti(int $id): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $this->pembayaranValid($id);
-
-        $this->viewingPembayaranId = $id;
-    }
-
-    public function tutupLihatBukti(): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $this->reset('viewingPembayaranId');
-    }
-
-    public function unduhBukti(int $id): StreamedResponse
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $pembayaran = $this->pembayaranValid($id);
-
-        abort_unless(Storage::disk('local')->exists($pembayaran->path_bukti), 404);
-
-        $ext = pathinfo($pembayaran->path_bukti, PATHINFO_EXTENSION) ?: 'jpg';
-        $namaFile = 'bukti-pembayaran-'.$pembayaran->nomor_tagihan.'.'.$ext;
-
-        return Storage::disk('local')->download($pembayaran->path_bukti, $namaFile);
-    }
-
-    public function bukaKonfirmasiVerifikasi(int $id): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $pembayaran = $this->pembayaranMenungguVerifikasi($id);
-
-        $this->verifyingPembayaranId = $pembayaran->id;
-        $this->verifyingNomorTagihan = $pembayaran->nomor_tagihan;
-        $this->verifyingJumlah = (float) $pembayaran->jumlah_bayar;
-        $this->verifyingCatatan = '';
-        $this->reset('viewingPembayaranId');
-    }
-
-    public function batalVerifikasi(): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $this->reset('verifyingPembayaranId', 'verifyingNomorTagihan', 'verifyingJumlah', 'verifyingCatatan');
-    }
-
-    public function verifikasiPembayaran(): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-        abort_if($this->verifyingPembayaranId === null, 404);
-
-        $pembayaran = $this->pembayaranMenungguVerifikasi($this->verifyingPembayaranId);
-
-        DB::transaction(function () use ($pembayaran) {
-            DB::table('pembayaran')
-                ->where('id', $pembayaran->id)
-                ->update([
-                    'status' => 'terverifikasi',
-                    'diverifikasi_oleh_id' => auth()->id(),
-                    'diverifikasi_pada' => now(),
-                    'catatan' => $this->verifyingCatatan ?: null,
-                    'updated_at' => now(),
-                ]);
-
-            Tagihan::query()
-                ->with(['pendaftaran.paketLayanan', 'pendaftaran.anak'])
-                ->find($pembayaran->tagihan_id)
-                ?->lunasiDariVerifikasi((int) auth()->id());
-        });
-
-        $this->batalVerifikasi();
-        session()->flash('sukses', 'Pembayaran berhasil diverifikasi. Status tagihan otomatis menjadi Lunas.');
-    }
-
-    public function bukaKonfirmasiTolak(int $id): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $pembayaran = $this->pembayaranMenungguVerifikasi($id);
-
-        $this->rejectingPembayaranId = $pembayaran->id;
-        $this->rejectingNomorTagihan = $pembayaran->nomor_tagihan;
-        $this->rejectingCatatan = '';
-        $this->resetValidation('rejectingCatatan');
-        $this->reset('viewingPembayaranId');
-    }
-
-    public function batalTolak(): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-
-        $this->reset('rejectingPembayaranId', 'rejectingNomorTagihan', 'rejectingCatatan');
-        $this->resetValidation('rejectingCatatan');
-    }
-
-    public function tolakPembayaran(): void
-    {
-        abort_unless(auth()->user()?->can('kelola tagihan') || auth()->user()?->can('verifikasi pembayaran'), 403);
-        abort_if($this->rejectingPembayaranId === null, 404);
-
-        $this->validate([
-            'rejectingCatatan' => ['required', 'string', 'max:500'],
-        ], [
-            'rejectingCatatan.required' => 'Alasan penolakan wajib diisi.',
-            'rejectingCatatan.max' => 'Alasan penolakan maksimal 500 karakter.',
-        ]);
-
-        $pembayaran = $this->pembayaranMenungguVerifikasi($this->rejectingPembayaranId);
-
-        DB::table('pembayaran')
-            ->where('id', $pembayaran->id)
-            ->update([
-                'status' => 'ditolak',
-                'diverifikasi_oleh_id' => auth()->id(),
-                'diverifikasi_pada' => now(),
-                'catatan' => $this->rejectingCatatan,
-                'updated_at' => now(),
-            ]);
-
-        $this->batalTolak();
-        session()->flash('sukses', 'Pembayaran ditolak. Orang tua dapat mengunggah bukti pembayaran baru.');
-    }
-
-    protected function pembayaranMenungguVerifikasi(int $id): object
-    {
-        $pembayaran = DB::table('pembayaran as pb')
-            ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->where('pb.id', $id)
-            ->where('pb.status', 'menunggu')
-            ->where('t.status', 'belum_lunas')
-            ->whereNull('t.deleted_at')
-            ->select(['pb.id', 'pb.tagihan_id', 'pb.jumlah as jumlah_bayar', 't.nomor_tagihan', 't.jumlah as jumlah_tagihan'])
-            ->first();
-
-        abort_if($pembayaran === null, 404);
-
-        return $pembayaran;
-    }
-
-    protected function pembayaranValid(int $id): object
-    {
-        $pembayaran = DB::table('pembayaran as pb')
-            ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
-            ->where('pb.id', $id)
-            ->whereNull('t.deleted_at')
-            ->whereNull('p.deleted_at')
-            ->select(['pb.id', 'pb.path_bukti', 't.nomor_tagihan'])
-            ->first();
-
-        abort_if($pembayaran === null, 404);
-
-        return $pembayaran;
-    }
-
-    protected function getDetailPembayaran(int $id): ?object
-    {
-        $pembayaran = DB::table('pembayaran as pb')
-            ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
-            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
-            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
-            ->where('pb.id', $id)
-            ->whereNull('t.deleted_at')
-            ->whereNull('p.deleted_at')
-            ->select([
-                'pb.id',
-                'pb.tagihan_id',
-                'pb.path_bukti',
-                'pb.jumlah as jumlah_bayar',
-                'pb.status as status_pembayaran',
-                'pb.diajukan_pada',
-                'pb.catatan',
-                't.nomor_tagihan',
-                't.jumlah as jumlah_tagihan',
-                't.status as status_tagihan',
-                'u.nama as nama_orang_tua',
-                'u.email as email_orang_tua',
-                'pl.nama as nama_paket',
-            ])
-            ->first();
-
-        if ($pembayaran === null) {
-            return null;
-        }
-
-        $exists = Storage::disk('local')->exists($pembayaran->path_bukti);
-        $mime = $exists ? Storage::disk('local')->mimeType($pembayaran->path_bukti) : null;
-        $isImage = $mime && str_starts_with($mime, 'image/');
-        $isPdf = $mime === 'application/pdf' || str_ends_with(strtolower($pembayaran->path_bukti), '.pdf');
-        $previewUrl = null;
-
-        if ($exists && $isImage) {
-            $content = Storage::disk('local')->get($pembayaran->path_bukti);
-            $previewUrl = 'data:'.$mime.';base64,'.base64_encode($content);
-        }
-
-        return (object) [
-            ...((array) $pembayaran),
-            'file_exists' => $exists,
-            'is_image' => $isImage,
-            'is_pdf' => $isPdf,
-            'preview_url' => $previewUrl,
-            'mime' => $mime,
-        ];
-    }
-
     public function render(): View
     {
-        abort_unless(auth()->user()?->can('kelola tagihan'), 403);
-
-        $queryPembayaran = DB::table('pembayaran as pb')
-            ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
-            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
-            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
-            ->whereNull('t.deleted_at')
-            ->whereNull('p.deleted_at')
-            ->select([
-                'pb.id',
-                'pb.tagihan_id',
-                'pb.path_bukti',
-                'pb.jumlah as jumlah_bayar',
-                'pb.status as status_pembayaran',
-                'pb.diajukan_pada',
-                'pb.catatan',
-                't.nomor_tagihan',
-                't.jumlah as jumlah_tagihan',
-                't.status as status_tagihan',
-                'u.nama as nama_orang_tua',
-                'pl.nama as nama_paket',
-            ])
-            ->orderByDesc('pb.diajukan_pada')
-            ->orderByDesc('pb.id');
-
-        if ($this->filterPembayaran !== '') {
-            $queryPembayaran->where('pb.status', $this->filterPembayaran);
-        }
-
-        $queryTagihan = DB::table('tagihan as t')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
-            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
-            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
-            ->whereNull('t.deleted_at')
-            ->select([
-                't.id',
-                't.nomor_tagihan',
-                't.jumlah',
-                't.status',
-                't.diterbitkan_pada',
-                't.jatuh_tempo',
-                'p.id as pendaftaran_id',
-                'u.nama as nama_orang_tua',
-                'pl.nama as nama_paket',
-            ])
-            ->selectSub(
-                DB::table('pembayaran')
-                    ->selectRaw('count(*)')
-                    ->whereColumn('pembayaran.tagihan_id', 't.id'),
-                'jumlah_pembayaran'
-            )
-            ->orderByDesc('t.diterbitkan_pada')
-            ->orderByDesc('t.id');
-
-        if ($this->cariTagihan !== '') {
-            $cari = '%'.trim($this->cariTagihan).'%';
-            $queryTagihan->where(function ($q) use ($cari) {
-                $q->where('t.nomor_tagihan', 'like', $cari)
-                    ->orWhere('u.nama', 'like', $cari);
-            });
-        }
+        $this->pastikanBolehKelola();
 
         return view('livewire.admin.tagihan-index', [
-            'pendaftaran' => DB::table('pendaftaran as p')
-                ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
-                ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
-                ->where('p.status', 'disetujui')
-                ->whereNull('p.deleted_at')
-                ->select([
-                    'p.id',
-                    'u.nama as nama_orang_tua',
-                    'pl.nama as nama_paket',
-                    'pl.harga',
-                ])
-                ->orderBy('p.id')
-                ->get(),
-            'tagihan' => $queryTagihan->get(),
-            'daftarPembayaran' => $queryPembayaran->get(),
-            'detailPembayaran' => $this->viewingPembayaranId ? $this->getDetailPembayaran($this->viewingPembayaranId) : null,
+            'pendaftaran' => Pendaftaran::daftarDisetujuiUntukTagihan(),
+            'tagihan' => Tagihan::daftarUntukAdmin($this->cariTagihan),
         ]);
     }
 }

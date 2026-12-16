@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable(['orang_tua_id', 'paket_layanan_id', 'status', 'diajukan_pada', 'diverifikasi_oleh_id', 'diverifikasi_pada', 'catatan_penolakan'])]
@@ -296,6 +298,34 @@ class Pendaftaran extends Model
         ]);
 
         $this->anak?->aktifkanUntukPendaftaran($this->paketLayanan?->kelompok_usia_id);
+    }
+
+    private static function queryDisetujuiUntukTagihan(): QueryBuilder
+    {
+        return DB::table('pendaftaran as p')
+            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
+            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
+            ->where('p.status', 'disetujui')
+            ->whereNull('p.deleted_at')
+            ->select([
+                'p.id',
+                'u.nama as nama_orang_tua',
+                'pl.nama as nama_paket',
+                'pl.harga',
+            ]);
+    }
+
+    public static function daftarDisetujuiUntukTagihan(): Collection
+    {
+        return self::queryDisetujuiUntukTagihan()->orderBy('p.id')->get();
+    }
+
+    public static function temukanDisetujuiUntukTagihan(int $id): object
+    {
+        $pendaftaran = self::queryDisetujuiUntukTagihan()->where('p.id', $id)->first();
+        abort_if($pendaftaran === null, 404);
+
+        return $pendaftaran;
     }
 
     /**

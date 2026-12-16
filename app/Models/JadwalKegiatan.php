@@ -40,20 +40,23 @@ class JadwalKegiatan extends Model
         $query->where('kelompok_usia_id', $kelompokId);
     }
 
+    /** Kegiatan yang berlaku pada hari itu (ISO 1-7) atau setiap hari (hari null). Tanpa $hari berarti tanpa batas. */
+    public function scopePadaHari(Builder $query, ?int $hari): void
+    {
+        $query->when($hari !== null, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('hari')->orWhere('hari', $hari)));
+    }
+
     /**
-     * Kegiatan yang jamnya bertabrakan dengan rentang [$mulai, $selesai) pada hari yang beririsan.
-     * Gabungkan dengan untukKelompok() dan whereKeyNot() untuk membatasi kelompok / mengecualikan satu kegiatan.
+     * Kegiatan yang jamnya bertabrakan dengan rentang [$mulai, $selesai).
+     * Gabungkan dengan untukKelompok(), padaHari(), dan whereKeyNot() untuk membatasi kelompok, hari, atau mengecualikan satu kegiatan.
      */
-    public function scopeBertabrakan(Builder $query, ?int $hari, string $mulai, string $selesai): void
+    public function scopeBertabrakan(Builder $query, string $mulai, string $selesai): void
     {
         // Kolom time disimpan H:i:s; samakan format agar perbandingan teks akurat.
         $mulai = strlen($mulai) === 5 ? $mulai.':00' : $mulai;
         $selesai = strlen($selesai) === 5 ? $selesai.':00' : $selesai;
 
-        $query
-            ->when($hari !== null, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('hari')->orWhere('hari', $hari)))
-            ->where('jam_mulai', '<', $selesai)
-            ->where('jam_selesai', '>', $mulai);
+        $query->where('jam_mulai', '<', $selesai)->where('jam_selesai', '>', $mulai);
     }
 
     /**

@@ -14,6 +14,8 @@ use Livewire\Component;
 #[Title('Paket Layanan')]
 class PaketLayananIndex extends Component
 {
+    private const PERMISSION_KELOLA_MASTER_DATA = 'kelola master data';
+
     public ?int $editingId = null;
 
     public string $editKelompokUsiaId = '';
@@ -60,7 +62,7 @@ class PaketLayananIndex extends Component
 
     public function mulaiEdit(int $paketId): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
 
         $paket = PaketLayanan::findOrFail($paketId);
 
@@ -75,7 +77,7 @@ class PaketLayananIndex extends Component
 
     public function simpanEdit(): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
         abort_if($this->editingId === null, 404);
 
         $data = $this->validate($this->editRules());
@@ -97,7 +99,7 @@ class PaketLayananIndex extends Component
 
     public function batalEdit(): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
 
         $this->reset('editingId', 'editKelompokUsiaId', 'editDeskripsi', 'editHarga');
         $this->editDurasiHari = '30';
@@ -107,7 +109,7 @@ class PaketLayananIndex extends Component
 
     public function toggleAktif(int $paketId): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
 
         $paket = PaketLayanan::findOrFail($paketId);
         $paket->update(['aktif' => ! $paket->aktif]);
@@ -119,7 +121,7 @@ class PaketLayananIndex extends Component
 
     public function bukaKonfirmasiHapus(int $paketId): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
 
         $paket = PaketLayanan::findOrFail($paketId);
         $this->deletingId = $paket->id;
@@ -129,7 +131,7 @@ class PaketLayananIndex extends Component
 
     public function batalHapus(): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
 
         $this->reset('deletingId', 'deletingName');
         $this->resetValidation('hapus');
@@ -137,7 +139,7 @@ class PaketLayananIndex extends Component
 
     public function hapus(): void
     {
-        abort_unless(auth()->user()?->can('kelola master data'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_KELOLA_MASTER_DATA), 403);
         abort_if($this->deletingId === null, 404);
 
         $paket = PaketLayanan::find($this->deletingId);

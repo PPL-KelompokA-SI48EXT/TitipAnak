@@ -115,6 +115,11 @@ class ProfilOrangTuaHapusTest extends TestCase
     {
         Livewire::actingAs($this->ortuAktif)
             ->test(ProfilOrangTuaIndex::class)
+            ->call('konfirmasiHapus', $this->ortuNonaktif->id)
+            ->assertForbidden();
+
+        Livewire::actingAs($this->ortuAktif)
+            ->test(ProfilOrangTuaIndex::class)
             ->set('hapusId', $this->ortuNonaktif->id)
             ->call('hapus')
             ->assertForbidden();

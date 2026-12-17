@@ -92,7 +92,7 @@ class LaporanHarianIndex extends Component
 
     public function bukaForm(int $anakId): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $tanggal = $this->tanggalTerpilih();
         $anak = $this->anakYangBisaDilaporkan($tanggal)->whereKey($anakId)->first();
@@ -193,7 +193,7 @@ class LaporanHarianIndex extends Component
 
     public function simpanLaporan(): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $data = $this->validate();
         $tanggal = $this->tanggalTerpilih();
@@ -261,7 +261,7 @@ class LaporanHarianIndex extends Component
 
     public function mulaiGantiFoto(int $lampiranId): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $lampiran = $this->cariLampiranMilikPengasuh($lampiranId);
         if (! $lampiran) {
@@ -282,7 +282,7 @@ class LaporanHarianIndex extends Component
 
     public function simpanGantiFoto(): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $this->validate([
             'filePengganti' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -322,7 +322,7 @@ class LaporanHarianIndex extends Component
 
     public function hapusLampiran(int $lampiranId): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $lampiran = $this->cariLampiranMilikPengasuh($lampiranId);
         if (! $lampiran) {
@@ -345,7 +345,7 @@ class LaporanHarianIndex extends Component
 
     public function konfirmasiHapus(int $laporanId): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $laporan = $this->cariLaporanMilikPengasuh($laporanId);
         if (! $laporan) {
@@ -365,7 +365,7 @@ class LaporanHarianIndex extends Component
 
     public function hapusLaporan(): void
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $laporan = $this->hapusLaporanId ? $this->cariLaporanMilikPengasuh($this->hapusLaporanId) : null;
         if (! $laporan) {
@@ -433,7 +433,7 @@ class LaporanHarianIndex extends Component
 
     public function render(): View
     {
-        abort_unless(auth()->user()?->can('buat laporan harian'), 403);
+        abort_unless(auth()->user()?->can(self::PERMISSION_BUAT_LAPORAN), 403);
 
         $tanggal = $this->tanggalTerpilih();
 

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\ProfilOrangTua;
 use App\Models\User;
+use App\Support\AturanProfil;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -57,12 +58,7 @@ class ProfilOrangTuaBuat extends Component
                 fn (string $attribute, mixed $value, \Closure $fail) => User::role('orang_tua')->whereKey($value)->exists()
                     ?: $fail('Pilih akun orang tua yang valid.'),
             ],
-            'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
-            'alamat' => ['required', 'string', 'max:500'],
-            'pekerjaan' => ['required', 'string', 'max:100'],
-            'kontak_darurat' => ['required', 'string', 'max:100'],
-        ];
+        ] + AturanProfil::rulesOrangTua();
     }
 
     /**
@@ -70,14 +66,15 @@ class ProfilOrangTuaBuat extends Component
      */
     protected function validationAttributes(): array
     {
-        return [
-            'pengguna_id' => 'akun orang tua',
-            'nama_lengkap' => 'nama lengkap',
-            'no_hp' => 'no. HP',
-            'alamat' => 'alamat',
-            'pekerjaan' => 'pekerjaan',
-            'kontak_darurat' => 'kontak darurat',
-        ];
+        return ['pengguna_id' => 'akun orang tua'] + AturanProfil::attributesOrangTua();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return AturanProfil::messages();
     }
 
     public function simpan(): void

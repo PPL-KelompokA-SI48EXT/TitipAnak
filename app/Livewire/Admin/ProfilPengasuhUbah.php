@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\ProfilPengasuh;
+use App\Support\AturanProfil;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -41,12 +42,7 @@ class ProfilPengasuhUbah extends Component
      */
     protected function rules(): array
     {
-        return [
-            'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
-            'alamat' => ['nullable', 'string', 'max:500'],
-            'tanggal_bergabung' => ['required', 'date'],
-        ];
+        return AturanProfil::rulesPengasuh();
     }
 
     /**
@@ -54,12 +50,15 @@ class ProfilPengasuhUbah extends Component
      */
     protected function validationAttributes(): array
     {
-        return [
-            'nama_lengkap' => 'nama lengkap',
-            'no_hp' => 'no. HP',
-            'alamat' => 'alamat',
-            'tanggal_bergabung' => 'tanggal bergabung',
-        ];
+        return AturanProfil::attributesPengasuh();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return AturanProfil::messages();
     }
 
     public function simpan(): void

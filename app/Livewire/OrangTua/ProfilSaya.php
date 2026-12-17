@@ -5,6 +5,7 @@ namespace App\Livewire\OrangTua;
 use App\Models\Pendaftaran;
 use App\Models\ProfilOrangTua;
 use App\Models\User;
+use App\Support\AturanProfil;
 use App\Support\TagihanOtomatis;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -46,13 +47,7 @@ class ProfilSaya extends Component
      */
     protected function rules(): array
     {
-        return [
-            'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
-            'alamat' => ['required', 'string', 'max:500'],
-            'pekerjaan' => ['required', 'string', 'max:100'],
-            'kontak_darurat' => ['required', 'string', 'max:100'],
-        ];
+        return AturanProfil::rulesOrangTua();
     }
 
     /**
@@ -60,13 +55,7 @@ class ProfilSaya extends Component
      */
     protected function validationAttributes(): array
     {
-        return [
-            'nama_lengkap' => 'nama lengkap',
-            'no_hp' => 'no. HP',
-            'alamat' => 'alamat',
-            'pekerjaan' => 'pekerjaan',
-            'kontak_darurat' => 'kontak darurat',
-        ];
+        return AturanProfil::attributesOrangTua();
     }
 
     /**
@@ -74,9 +63,7 @@ class ProfilSaya extends Component
      */
     protected function messages(): array
     {
-        return [
-            'no_hp.regex' => 'No. HP harus berupa angka (boleh diawali + atau dipisah tanda -).',
-        ];
+        return AturanProfil::messages();
     }
 
     public function simpan(): void

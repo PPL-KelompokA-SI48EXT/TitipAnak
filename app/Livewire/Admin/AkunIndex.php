@@ -46,6 +46,8 @@ class AkunIndex extends Component
 
     public function konfirmasiHapus(int $id): void
     {
+        abort_unless(auth()->user()?->can('kelola akun'), 403);
+
         if ($id === auth()->id()) {
             session()->flash('galat', 'Anda tidak dapat menghapus akun yang sedang dipakai.');
 

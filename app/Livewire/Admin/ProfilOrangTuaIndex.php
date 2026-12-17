@@ -46,6 +46,8 @@ class ProfilOrangTuaIndex extends Component
 
     public function konfirmasiHapus(int $penggunaId): void
     {
+        abort_unless(auth()->user()?->can('kelola akun'), 403);
+
         $profil = ProfilOrangTua::with('pengguna:id,aktif')->find($penggunaId);
         if (! $profil) {
             return;

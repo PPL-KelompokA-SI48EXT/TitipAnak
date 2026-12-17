@@ -5,6 +5,7 @@ namespace App\Livewire\Auth;
 use App\Models\PaketLayanan;
 use App\Models\ProfilOrangTua;
 use App\Models\User;
+use App\Support\AturanProfil;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -54,11 +55,7 @@ class Register extends Component
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:150', Rule::unique('pengguna', 'email')],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
-            'alamat' => ['required', 'string', 'max:500'],
-            'pekerjaan' => ['required', 'string', 'max:100'],
-            'kontak_darurat' => ['required', 'string', 'max:100'],
-        ];
+        ] + AturanProfil::rulesOrangTua(denganNamaLengkap: false);
     }
 
     /**
@@ -70,11 +67,15 @@ class Register extends Component
             'nama' => 'nama lengkap',
             'email' => 'alamat email',
             'password' => 'kata sandi',
-            'no_hp' => 'no. HP',
-            'alamat' => 'alamat',
-            'pekerjaan' => 'pekerjaan',
-            'kontak_darurat' => 'kontak darurat',
-        ];
+        ] + AturanProfil::attributesOrangTua();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return AturanProfil::messages();
     }
 
     public function register(): mixed

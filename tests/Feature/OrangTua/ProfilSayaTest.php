@@ -116,4 +116,25 @@ class ProfilSayaTest extends TestCase
             ->call('simpan')
             ->assertHasErrors(['nama_lengkap', 'no_hp', 'alamat', 'pekerjaan', 'kontak_darurat']);
     }
+
+    public function test_no_hp_menolak_huruf_dan_menerima_format_angka(): void
+    {
+        Livewire::actingAs($this->orangTua)
+            ->test(ProfilSaya::class)
+            ->set('no_hp', 'abcdefghij')
+            ->call('simpan')
+            ->assertHasErrors(['no_hp']);
+
+        Livewire::actingAs($this->orangTua)
+            ->test(ProfilSaya::class)
+            ->set('no_hp', '0813abc4567')
+            ->call('simpan')
+            ->assertHasErrors(['no_hp']);
+
+        Livewire::actingAs($this->orangTua)
+            ->test(ProfilSaya::class)
+            ->set('no_hp', '+6281310000001')
+            ->call('simpan')
+            ->assertHasNoErrors();
+    }
 }

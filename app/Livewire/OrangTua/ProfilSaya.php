@@ -48,7 +48,7 @@ class ProfilSaya extends Component
     {
         return [
             'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
+            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
             'alamat' => ['required', 'string', 'max:500'],
             'pekerjaan' => ['required', 'string', 'max:100'],
             'kontak_darurat' => ['required', 'string', 'max:100'],
@@ -66,6 +66,16 @@ class ProfilSaya extends Component
             'alamat' => 'alamat',
             'pekerjaan' => 'pekerjaan',
             'kontak_darurat' => 'kontak darurat',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'no_hp.regex' => 'No. HP harus berupa angka (boleh diawali + atau dipisah tanda -).',
         ];
     }
 

@@ -58,7 +58,7 @@ class ProfilOrangTuaBuat extends Component
                     ?: $fail('Pilih akun orang tua yang valid.'),
             ],
             'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
+            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
             'alamat' => ['required', 'string', 'max:500'],
             'pekerjaan' => ['required', 'string', 'max:100'],
             'kontak_darurat' => ['required', 'string', 'max:100'],

@@ -54,7 +54,7 @@ class Register extends Component
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:150', Rule::unique('pengguna', 'email')],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
+            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
             'alamat' => ['required', 'string', 'max:500'],
             'pekerjaan' => ['required', 'string', 'max:100'],
             'kontak_darurat' => ['required', 'string', 'max:100'],

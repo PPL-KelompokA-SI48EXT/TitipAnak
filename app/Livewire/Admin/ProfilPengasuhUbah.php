@@ -43,7 +43,7 @@ class ProfilPengasuhUbah extends Component
     {
         return [
             'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
+            'no_hp' => ['required', 'string', 'min:10', 'max:20', 'regex:/^\+?[0-9][0-9\-\s]*$/'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'tanggal_bergabung' => ['required', 'date'],
         ];

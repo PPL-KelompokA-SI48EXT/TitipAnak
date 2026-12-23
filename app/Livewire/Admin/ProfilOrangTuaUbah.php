@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\ProfilOrangTua;
+use App\Support\AturanProfil;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -44,13 +45,7 @@ class ProfilOrangTuaUbah extends Component
      */
     protected function rules(): array
     {
-        return [
-            'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
-            'alamat' => ['required', 'string', 'max:500'],
-            'pekerjaan' => ['required', 'string', 'max:100'],
-            'kontak_darurat' => ['required', 'string', 'max:100'],
-        ];
+        return AturanProfil::rulesOrangTua();
     }
 
     /**
@@ -58,13 +53,15 @@ class ProfilOrangTuaUbah extends Component
      */
     protected function validationAttributes(): array
     {
-        return [
-            'nama_lengkap' => 'nama lengkap',
-            'no_hp' => 'no. HP',
-            'alamat' => 'alamat',
-            'pekerjaan' => 'pekerjaan',
-            'kontak_darurat' => 'kontak darurat',
-        ];
+        return AturanProfil::attributesOrangTua();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return AturanProfil::messages();
     }
 
     public function simpan(): void

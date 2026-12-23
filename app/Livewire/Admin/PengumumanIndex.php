@@ -42,8 +42,7 @@ class PengumumanIndex extends Component
 
         $pengumuman = Pengumuman::query()
             ->with('pembuat')
-            ->where('status', 'terbit')
-            ->orderByDesc('terbit_pada')
+            ->orderByDesc('created_at')
             ->get();
 
         return view('livewire.admin.pengumuman-index', [

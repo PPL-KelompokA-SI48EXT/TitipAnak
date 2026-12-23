@@ -20,6 +20,9 @@ class Pendaftaran extends Model
 
     protected $table = 'pendaftaran';
 
+    /** Alias tabel pendaftaran untuk kueri gabungan (query builder). */
+    public const TABLE_ALIAS = 'pendaftaran as p';
+
     /** Status pendaftaran dan label yang ditampilkan ke pengguna. */
     public const STATUS = [
         'draft' => 'Draft',
@@ -302,7 +305,7 @@ class Pendaftaran extends Model
 
     private static function queryDisetujuiUntukTagihan(): QueryBuilder
     {
-        return DB::table('pendaftaran as p')
+        return DB::table(self::TABLE_ALIAS)
             ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
             ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
             ->where('p.status', 'disetujui')

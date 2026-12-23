@@ -104,7 +104,7 @@ class Dashboard extends Component
 
         $notifikasiPembayaran = DB::table('pembayaran as pb')
             ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join(Pendaftaran::TABLE_ALIAS, 'p.id', '=', 't.pendaftaran_id')
             ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
             ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
             ->where('pb.status', 'menunggu')
@@ -208,7 +208,7 @@ class Dashboard extends Component
 
         $notifikasiPembayaran = DB::table('pembayaran as pb')
             ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join(Pendaftaran::TABLE_ALIAS, 'p.id', '=', 't.pendaftaran_id')
             ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
             ->where('p.orang_tua_id', $user->id)
             ->whereIn('pb.status', ['terverifikasi', 'ditolak'])

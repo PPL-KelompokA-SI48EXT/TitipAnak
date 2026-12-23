@@ -1,6 +1,13 @@
 <div class="grid gap-6">
     <h1 class="text-4xl font-bold leading-tight">Catatan Kesehatan</h1>
 
+    <label class="relative block">
+        <span class="sr-only">Cari nama anak</span>
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"><x-ikon e="🔍" /></span>
+        <input type="search" wire:model.live.debounce.300ms="q" placeholder="Cari nama anak…" autocomplete="off"
+            class="w-full rounded-ta border-[1.5px] border-ink bg-paper py-2.5 pl-10 pr-3.5 focus-visible:bg-cream focus-visible:outline-3 focus-visible:outline-yellow">
+    </label>
+
     @forelse ($anak as $a)
         @php $catatan = $a->catatanKesehatan; @endphp
         <article wire:key="catatan-kesehatan-{{ $a->id }}" class="grid gap-4 rounded-ta border-[1.5px] border-ink bg-paper p-5">
@@ -41,7 +48,9 @@
         </article>
     @empty
         <p class="rounded-ta border-[1.5px] border-dashed border-ink bg-cream px-4 py-8 text-center text-sm">
-            Tidak ada anak aktif dalam kelompok shift Anda hari ini.
+            {{ trim($q) === ''
+                ? 'Tidak ada anak aktif dalam kelompok shift Anda hari ini.'
+                : 'Tidak ada anak asuhan Anda yang namanya cocok dengan pencarian.' }}
         </p>
     @endforelse
 </div>

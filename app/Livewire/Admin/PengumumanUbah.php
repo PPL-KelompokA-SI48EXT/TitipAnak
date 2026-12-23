@@ -16,11 +16,14 @@ class PengumumanUbah extends Component
 
     public string $isi = '';
 
+    public string $status = 'draf';
+
     protected function rules(): array
     {
         return [
             'judul' => ['required', 'string', 'max:150'],
             'isi' => ['required', 'string'],
+            'status' => ['required', 'in:draf,terbit'],
         ];
     }
 
@@ -29,6 +32,7 @@ class PengumumanUbah extends Component
         return [
             'judul' => 'judul pengumuman',
             'isi' => 'isi pengumuman',
+            'status' => 'status pengumuman',
         ];
     }
 
@@ -39,6 +43,7 @@ class PengumumanUbah extends Component
         $this->pengumuman = $pengumuman;
         $this->judul = $pengumuman->judul;
         $this->isi = $pengumuman->isi;
+        $this->status = $pengumuman->status;
     }
 
     public function simpan(): void
@@ -47,9 +52,17 @@ class PengumumanUbah extends Component
 
         $data = $this->validate();
 
+        $terbitPada = $data['status'] === 'terbit'
+            ? ($this->pengumuman->status === 'terbit'
+                ? $this->pengumuman->terbit_pada ?? now()
+                : now())
+            : null;
+
         $this->pengumuman->update([
             'judul' => $data['judul'],
             'isi' => $data['isi'],
+            'status' => $data['status'],
+            'terbit_pada' => $terbitPada,
         ]);
 
         session()->flash('sukses', 'Pengumuman berhasil diperbarui.');

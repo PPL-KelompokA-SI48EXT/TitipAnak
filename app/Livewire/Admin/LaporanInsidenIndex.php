@@ -6,6 +6,7 @@ use App\Models\KelompokUsia;
 use App\Models\LaporanInsiden;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -75,7 +76,11 @@ class LaporanInsidenIndex extends Component
         $judul = $insiden->judul;
         $namaAnak = $insiden->anak?->nama_lengkap ?? 'Anak';
 
-        $insiden->delete();
+        // Kabar anak yang merujuk insiden ini dilepas dulu agar foreign key tidak menahan penghapusan.
+        DB::transaction(function () use ($insiden) {
+            $insiden->kabarAnak()->update(['laporan_insiden_id' => null]);
+            $insiden->delete();
+        });
         $this->batalHapus();
 
         session()->flash('sukses', "Laporan insiden \"{$judul}\" ({$namaAnak}) berhasil dihapus.");

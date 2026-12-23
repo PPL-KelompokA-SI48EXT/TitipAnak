@@ -94,7 +94,7 @@ class JadwalKegiatanBuat extends Component
         $selesai = $data['jam_selesai'].':00';
         $hari = ($data['hari'] ?? '') === '' ? null : (int) $data['hari'];
 
-        if (JadwalKegiatan::untukKelompok((int) $data['kelompok_usia_id'])->bertabrakan($hari, $mulai, $selesai)->exists()) {
+        if (JadwalKegiatan::untukKelompok((int) $data['kelompok_usia_id'])->padaHari($hari)->bertabrakan($mulai, $selesai)->exists()) {
             $this->addError('jam_mulai', 'Kelompok usia ini sudah punya kegiatan yang bertabrakan pada hari dan jam tersebut.');
 
             return;

@@ -215,11 +215,16 @@ class LaporanHarianIndex extends Component
             ->exists();
 
         DB::transaction(function () use ($anak, $tanggal, $data) {
-            $laporan = LaporanHarian::query()->updateOrCreate(
-                [
+            // Dicari lewat whereDate (bukan updateOrCreate) karena kolom tanggal tersimpan beserta jam 00:00:00.
+            $laporan = LaporanHarian::query()
+                ->where('anak_id', $anak->id)
+                ->padaTanggal($tanggal)
+                ->first() ?? new LaporanHarian([
                     'anak_id' => $anak->id,
                     'tanggal' => $tanggal->toDateString(),
-                ],
+                ]);
+
+            $laporan->fill(
                 [
                     'pengasuh_id' => auth()->id(),
                     'status_makan' => $data['status_makan'],
@@ -230,7 +235,7 @@ class LaporanHarianIndex extends Component
                     'catatan_aktivitas' => trim($data['catatan_aktivitas']),
                     'catatan_umum' => filled($data['catatan_umum']) ? trim($data['catatan_umum']) : null,
                 ]
-            );
+            )->save();
 
             foreach ($this->fotoBaru as $idx => $file) {
                 $path = $file->store('laporan-harian/'.$tanggal->format('Y-m'), 'public');

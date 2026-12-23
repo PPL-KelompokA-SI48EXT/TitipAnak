@@ -44,7 +44,7 @@ class JadwalKegiatanUbah extends JadwalKegiatanBuat
 
         // Kegiatan ini sendiri dikecualikan, supaya mengubah catatan saja tidak dianggap bentrok.
         $bentrok = JadwalKegiatan::untukKelompok((int) $data['kelompok_usia_id'])
-            ->bertabrakan($hari, $mulai, $selesai)
+            ->padaHari($hari)->bertabrakan($mulai, $selesai)
             ->whereKeyNot($this->kegiatanId)
             ->exists();
 

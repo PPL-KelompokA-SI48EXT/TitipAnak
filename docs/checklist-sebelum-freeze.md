@@ -17,7 +17,7 @@ Isi dengan: Sudah / Belum / Sebagian.
 | Stephan | | | | | |
 | Rahman | | | | | |
 | Faris | | | | | |
-| Raihan | | | | | |
+| Raihan | PBI-21 (PK4-148), PBI-22 (PK4-149) | Sudah | Sudah | Sudah | PHPUnit 743 dan Dusk 56 tes lulus, bug hasil E2E sudah diperbaiki (PR #33), PR #30 sudah merge. Belum ada: tombol Tolak pendaftaran di UI admin (fitur, bukan bug). |
 
 ## Checklist bersama
 

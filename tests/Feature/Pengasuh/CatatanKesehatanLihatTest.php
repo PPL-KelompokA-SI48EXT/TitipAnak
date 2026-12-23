@@ -184,6 +184,27 @@ class CatatanKesehatanLihatTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_pencarian_nama_hanya_di_antara_anak_asuhan(): void
+    {
+        $kelompokLain = KelompokUsia::create([
+            'nama' => 'Balita', 'usia_min_bulan' => 36, 'usia_maks_bulan' => 47, 'kapasitas' => 12,
+        ]);
+        $this->buatAnak('Aisyah Putri', $this->kelompok);
+        $this->buatAnak('Bima Satria', $this->kelompok);
+        $this->buatAnak('Aisyah Lain', $kelompokLain);
+
+        Livewire::actingAs($this->pengasuh)
+            ->test(CatatanKesehatanIndex::class)
+            ->set('q', 'aisyah')
+            ->assertSee('Aisyah Putri')
+            ->assertDontSee('Bima Satria')
+            ->assertDontSee('Aisyah Lain')
+            ->set('q', 'Tidak Ada')
+            ->assertSee('namanya cocok dengan pencarian')
+            ->set('q', '')
+            ->assertSee('Bima Satria');
+    }
+
     public function test_tanpa_shift_daftar_kosong(): void
     {
         JadwalShift::query()->delete();

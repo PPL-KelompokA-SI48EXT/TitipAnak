@@ -216,6 +216,43 @@ class AnakIndexTest extends TestCase
             ->assertSee('Rafi Ahmad');
     }
 
+    public function test_daftar_anak_dipaginasi_dan_filter_kembali_ke_halaman_pertama(): void
+    {
+        foreach (range(1, 13) as $nomor) {
+            $this->buatAnak(sprintf('Anak Nomor %02d', $nomor));
+        }
+
+        Livewire::actingAs($this->admin)
+            ->test(AnakIndex::class)
+            ->assertSee('Anak Nomor 12')
+            ->assertDontSee('Anak Nomor 13')
+            ->call('nextPage')
+            ->assertSee('Anak Nomor 13')
+            ->assertDontSee('Anak Nomor 12')
+            ->set('q', 'Nomor 01')
+            ->assertSee('Anak Nomor 01')
+            ->call('resetFilter')
+            ->call('nextPage')
+            ->call('pilihStatus', 'aktif')
+            ->assertSee('Anak Nomor 01');
+    }
+
+    public function test_menghapus_anak_terakhir_di_halaman_kembali_ke_halaman_sebelumnya(): void
+    {
+        foreach (range(1, 12) as $nomor) {
+            $this->buatAnak(sprintf('Anak Nomor %02d', $nomor));
+        }
+        $terakhir = $this->buatAnak('Zaki Draft', 'menunggu', 'draft')['anak'];
+
+        Livewire::actingAs($this->admin)
+            ->test(AnakIndex::class)
+            ->call('nextPage')
+            ->call('konfirmasiHapus', $terakhir->id)
+            ->call('hapus')
+            ->assertSee('Anak Nomor 12')
+            ->assertDontSee('Tidak ada hasil');
+    }
+
     public function test_keadaan_kosong_saat_belum_ada_data_anak(): void
     {
         Livewire::actingAs($this->admin)

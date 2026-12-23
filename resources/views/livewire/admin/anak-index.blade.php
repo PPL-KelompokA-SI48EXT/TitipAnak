@@ -149,6 +149,10 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($anak->hasPages())
+            <div>{{ $anak->links() }}</div>
+        @endif
     @endif
 
     @if ($hapusAnak && $hapusAnak->bisaDihapus())

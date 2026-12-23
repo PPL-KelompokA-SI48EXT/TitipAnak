@@ -232,4 +232,47 @@ class Anak extends Model
             return null;
         });
     }
+
+    /**
+     * Aktifkan anak saat pendaftaran disetujui dan tetapkan kelompok usia bila belum dipilih.
+     */
+    public function aktifkanUntukPendaftaran(?int $preferensiKelompokId = null): void
+    {
+        $kelompokUsiaId = $this->kelompok_usia_id ?? $this->pilihKelompokUsiaTersedia($preferensiKelompokId);
+
+        $update = ['status' => 'aktif'];
+        if ($kelompokUsiaId !== null) {
+            $update['kelompok_usia_id'] = $kelompokUsiaId;
+        }
+
+        $this->update($update);
+    }
+
+    /**
+     * Pilih kelompok usia yang masih memiliki kuota berdasarkan preferensi paket atau usia anak.
+     */
+    public function pilihKelompokUsiaTersedia(?int $preferensiKelompokId = null): ?int
+    {
+        if ($preferensiKelompokId !== null) {
+            $kelompokPaket = KelompokUsia::query()->withCount('anak')->find($preferensiKelompokId);
+            if ($kelompokPaket !== null && $kelompokPaket->anak_count < $kelompokPaket->kapasitas) {
+                return $kelompokPaket->id;
+            }
+        }
+
+        if ($this->tanggal_lahir === null) {
+            return null;
+        }
+
+        $usiaBulan = (int) floor($this->tanggal_lahir->diffInMonths(now()));
+
+        return KelompokUsia::query()
+            ->withCount('anak')
+            ->orderBy('usia_min_bulan')
+            ->get()
+            ->first(fn (KelompokUsia $k) => $usiaBulan >= $k->usia_min_bulan
+                && $usiaBulan <= $k->usia_maks_bulan
+                && $k->anak_count < $k->kapasitas)
+            ?->id;
+    }
 }

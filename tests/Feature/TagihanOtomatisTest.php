@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\TagihanIndex as AdminTagihanIndex;
+use App\Livewire\Admin\PembayaranMasuk as AdminPembayaranMasuk;
 use App\Livewire\OrangTua\PendaftaranDetail;
 use App\Livewire\OrangTua\TagihanIndex as OrangTuaTagihanIndex;
 use App\Models\Anak;
@@ -151,7 +151,7 @@ class TagihanOtomatisTest extends TestCase
         ]);
 
         Livewire::actingAs($this->admin)
-            ->test(AdminTagihanIndex::class)
+            ->test(AdminPembayaranMasuk::class)
             ->call('bukaKonfirmasiVerifikasi', $pembayaranId)
             ->call('verifikasiPembayaran')
             ->assertHasNoErrors();

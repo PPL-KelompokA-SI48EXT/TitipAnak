@@ -15,7 +15,6 @@ use App\Models\Pengumuman;
 use App\Models\Tagihan;
 use App\Models\User;
 use App\Support\MenuHarian;
-use App\Support\TagihanOtomatis;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -167,7 +166,7 @@ class Dashboard extends Component
     {
         return DB::table('pembayaran as pb')
             ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join(Pendaftaran::TABLE_ALIAS, 'p.id', '=', 't.pendaftaran_id')
             ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
             ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
             ->where('pb.status', 'menunggu')
@@ -251,7 +250,7 @@ class Dashboard extends Component
         $user = auth()->user();
         $hariIni = today();
 
-        TagihanOtomatis::terbitkanPerpanjanganJikaHabis((int) $user->id);
+        Pendaftaran::terbitkanPerpanjanganYangHabis((int) $user->id);
 
         $anak = Anak::query()->aktifDariOrangTua($user)->with('kelompokUsia:id,nama')->orderBy('nama_lengkap')->get();
         $kehadiran = $this->kehadiranHariIni($anak, $hariIni);
@@ -305,7 +304,7 @@ class Dashboard extends Component
     {
         return DB::table('pembayaran as pb')
             ->join('tagihan as t', 't.id', '=', 'pb.tagihan_id')
-            ->join('pendaftaran as p', 'p.id', '=', 't.pendaftaran_id')
+            ->join(Pendaftaran::TABLE_ALIAS, 'p.id', '=', 't.pendaftaran_id')
             ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
             ->where('p.orang_tua_id', $user->id)
             ->whereIn('pb.status', ['terverifikasi', 'ditolak'])

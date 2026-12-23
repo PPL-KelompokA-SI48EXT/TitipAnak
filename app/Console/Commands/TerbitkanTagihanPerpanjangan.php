@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Support\TagihanOtomatis;
+use App\Models\Pendaftaran;
 use Illuminate\Console\Command;
 
 class TerbitkanTagihanPerpanjangan extends Command
@@ -13,7 +13,7 @@ class TerbitkanTagihanPerpanjangan extends Command
 
     public function handle(): int
     {
-        $jumlah = TagihanOtomatis::terbitkanPerpanjanganJikaHabis();
+        $jumlah = Pendaftaran::terbitkanPerpanjanganYangHabis();
 
         $this->info("Berhasil menerbitkan {$jumlah} tagihan perpanjangan.");
 

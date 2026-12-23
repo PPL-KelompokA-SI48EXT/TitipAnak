@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use App\Support\TagihanOtomatis;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable(['orang_tua_id', 'paket_layanan_id', 'status', 'diajukan_pada', 'diverifikasi_oleh_id', 'diverifikasi_pada', 'catatan_penolakan'])]
@@ -18,6 +19,9 @@ class Pendaftaran extends Model
     use SoftDeletes;
 
     protected $table = 'pendaftaran';
+
+    /** Alias tabel pendaftaran untuk kueri gabungan (query builder). */
+    public const TABLE_ALIAS = 'pendaftaran as p';
 
     /** Status pendaftaran dan label yang ditampilkan ke pengguna. */
     public const STATUS = [
@@ -146,7 +150,7 @@ class Pendaftaran extends Model
             $this->forceFill(['status' => 'menunggu_verifikasi', 'diajukan_pada' => $diajukanPada, 'updated_at' => $diajukanPada])
                 ->syncOriginal();
 
-            TagihanOtomatis::terbitkanUntukPendaftaran($this, 'awal');
+            $this->terbitkanTagihan('awal');
         }
 
         return $berubah;
@@ -207,6 +211,124 @@ class Pendaftaran extends Model
         }
 
         return $disetujui;
+    }
+
+    /**
+     * Terbitkan tagihan untuk pendaftaran ini jika belum memiliki tagihan aktif/awal.
+     */
+    public function terbitkanTagihan(string $jenis = 'awal'): ?Tagihan
+    {
+        $paket = $this->paketLayanan()->first();
+
+        if ($paket === null) {
+            return null;
+        }
+
+        if ($this->tagihan()->where('status', 'belum_lunas')->exists()) {
+            return null;
+        }
+
+        if ($jenis === 'awal' && $this->tagihan()->where('jenis', 'awal')->exists()) {
+            return null;
+        }
+
+        return $this->tagihan()->create([
+            'nomor_tagihan' => Tagihan::buatNomorBaru(),
+            'jumlah' => $paket->harga,
+            'status' => 'belum_lunas',
+            'jenis' => $jenis,
+            'diterbitkan_pada' => now(),
+            'jatuh_tempo' => today()->addDays($jenis === 'perpanjangan' ? 7 : 10),
+        ]);
+    }
+
+    /**
+     * Cek apakah pendaftaran membutuhkan tagihan perpanjangan karena masa langganan sudah berakhir.
+     */
+    public function butuhPerpanjangan(): bool
+    {
+        if ($this->tagihan()->where('status', 'belum_lunas')->exists()) {
+            return false;
+        }
+
+        $lunasTerakhir = $this->tagihan()
+            ->where('status', 'lunas')
+            ->whereNotNull('berlaku_sampai')
+            ->orderByDesc('berlaku_sampai')
+            ->orderByDesc('id')
+            ->first();
+
+        return $lunasTerakhir?->berlaku_sampai !== null && $lunasTerakhir->berlaku_sampai->lt(today());
+    }
+
+    /**
+     * Terbitkan tagihan perpanjangan otomatis bagi pendaftaran yang masa langganannya sudah habis.
+     */
+    public static function terbitkanPerpanjanganYangHabis(?int $orangTuaId = null): int
+    {
+        $query = static::query()
+            ->where('status', 'disetujui')
+            ->with('paketLayanan:id,harga,durasi_hari');
+
+        if ($orangTuaId !== null) {
+            $query->where('orang_tua_id', $orangTuaId);
+        }
+
+        $dibuat = 0;
+
+        foreach ($query->get() as $pendaftaran) {
+            if ($pendaftaran->butuhPerpanjangan() && $pendaftaran->terbitkanTagihan('perpanjangan') !== null) {
+                $dibuat++;
+            }
+        }
+
+        return $dibuat;
+    }
+
+    /**
+     * Setujui pendaftaran yang masih menunggu_verifikasi setelah bukti pembayaran diverifikasi.
+     */
+    public function setujuiDariPembayaran(int $adminId): void
+    {
+        if ($this->status !== 'menunggu_verifikasi') {
+            return;
+        }
+
+        $this->update([
+            'status' => 'disetujui',
+            'diverifikasi_oleh_id' => $adminId,
+            'diverifikasi_pada' => now(),
+        ]);
+
+        $this->anak?->aktifkanUntukPendaftaran($this->paketLayanan?->kelompok_usia_id);
+    }
+
+    private static function queryDisetujuiUntukTagihan(): QueryBuilder
+    {
+        return DB::table(self::TABLE_ALIAS)
+            ->join('pengguna as u', 'u.id', '=', 'p.orang_tua_id')
+            ->join('paket_layanan as pl', 'pl.id', '=', 'p.paket_layanan_id')
+            ->where('p.status', 'disetujui')
+            ->whereNull('p.deleted_at')
+            ->select([
+                'p.id',
+                'u.nama as nama_orang_tua',
+                'pl.nama as nama_paket',
+                'pl.harga',
+            ]);
+    }
+
+    public static function daftarDisetujuiUntukTagihan(): Collection
+    {
+        return self::queryDisetujuiUntukTagihan()->orderBy('p.id')->get();
+    }
+
+    public static function temukanDisetujuiUntukTagihan(int $id): object
+    {
+        $pendaftaran = self::queryDisetujuiUntukTagihan()->where('p.id', $id)->first();
+        abort_if($pendaftaran === null, 404);
+
+        return $pendaftaran;
     }
 
     /**

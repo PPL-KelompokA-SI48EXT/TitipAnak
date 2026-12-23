@@ -27,3 +27,7 @@ Thumbs.db
 
 php-custom.ini
 docs/superpowers 
+
+.env.dusk.local
+tests/Browser/screenshots/*
+!tests/Browser/screenshots/.gitignore

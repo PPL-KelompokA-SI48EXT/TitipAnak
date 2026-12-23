@@ -46,6 +46,8 @@ class ProfilPengasuhIndex extends Component
 
     public function konfirmasiHapus(int $penggunaId): void
     {
+        abort_unless(auth()->user()?->can('kelola akun'), 403);
+
         $this->hapusId = ProfilPengasuh::whereKey($penggunaId)->value('pengguna_id');
     }
 

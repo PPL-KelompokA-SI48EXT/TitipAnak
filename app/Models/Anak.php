@@ -58,6 +58,12 @@ class Anak extends Model
         );
     }
 
+    /** Anak aktif milik seorang orang tua. */
+    public function scopeAktifDariOrangTua(Builder $query, User $orangTua): void
+    {
+        $query->where('orang_tua_id', $orangTua->id)->where('status', 'aktif');
+    }
+
     public function kehadiran(): HasMany
     {
         return $this->hasMany(Kehadiran::class);

@@ -52,16 +52,27 @@
             @enderror
         </div>
 
-        {{-- Informasi status --}}
-        <div class="rounded-ta border-[1.5px] border-ink bg-cream p-4">
-            <p class="text-sm font-semibold">
-                Status saat ini:
-                <span class="ml-1">
-                    {{ ucfirst($pengumuman->status) }}
-                </span>
-            </p>
-            <p class="mt-1 text-xs text-muted">
-                Status pengumuman tidak berubah ketika judul atau isi diperbarui.
+        {{-- Status Pengumuman --}}
+        <div class="grid gap-2">
+            <label for="status" class="text-sm font-semibold">
+                Status Pengumuman
+            </label>
+
+            <select
+                id="status"
+                wire:model="status"
+                class="w-full rounded-ta border-[1.5px] border-ink bg-white px-4 py-3"
+            >
+                <option value="draf">Draft</option>
+                <option value="terbit">Terbit</option>
+            </select>
+
+            @error('status')
+                <p class="text-sm font-semibold text-red-600">{{ $message }}</p>
+            @enderror
+
+            <p class="text-xs text-muted">
+                Draft hanya tersimpan di halaman Admin. Terbit akan ditampilkan kepada Pengasuh dan Orang Tua.
             </p>
         </div>
 

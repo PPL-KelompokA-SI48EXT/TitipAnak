@@ -27,7 +27,7 @@
         <x-sidebar />
 
         <div class="flex min-h-[calc(100vh-4rem)] min-w-0 flex-1 flex-col">
-            <main class="flex-1 px-4 py-8 sm:px-8">
+            <main class="min-w-0 flex-1 px-4 py-8 sm:px-8">
                 <div class="mx-auto max-w-5xl">
                     {{ $slot }}
                 </div>

@@ -10,6 +10,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 /**
  * PBI-12c: Admin melihat daftar seluruh anak yang terdaftar di daycare,
@@ -19,6 +20,8 @@ use Livewire\Component;
 #[Title('Data Anak')]
 class AnakIndex extends Component
 {
+    use WithPagination;
+
     /** Tab status anak, sesuai urutan tampilan. */
     public const STATUS_URUT = ['aktif', 'menunggu', 'nonaktif'];
 
@@ -38,11 +41,19 @@ class AnakIndex extends Component
     #[Locked]
     public ?int $hapusId = null;
 
+    public function updated(string $name): void
+    {
+        if (in_array($name, ['status', 'kelompok', 'q'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function pilihStatus(string $status): void
     {
         abort_unless(auth()->user()?->can('verifikasi pendaftaran'), 403);
 
         $this->status = in_array($status, self::STATUS_URUT, true) ? $status : '';
+        $this->resetPage();
     }
 
     public function resetFilter(): void
@@ -50,6 +61,7 @@ class AnakIndex extends Component
         abort_unless(auth()->user()?->can('verifikasi pendaftaran'), 403);
 
         $this->reset('status', 'kelompok', 'q');
+        $this->resetPage();
     }
 
     public function konfirmasiHapus(int $id): void
@@ -155,7 +167,14 @@ class AnakIndex extends Component
             ->orderByRaw("CASE status WHEN 'aktif' THEN 0 WHEN 'menunggu' THEN 1 ELSE 2 END")
             ->orderBy('nama_lengkap')
             ->orderBy('id')
-            ->get();
+            ->paginate(12);
+
+        // Halaman terakhir bisa kosong setelah anak di dalamnya dihapus.
+        if ($anak->isEmpty() && $anak->currentPage() > 1) {
+            $this->setPage($anak->lastPage());
+
+            return $this->render();
+        }
 
         $jumlah = Anak::query()
             ->selectRaw('status, COUNT(*) as jumlah')

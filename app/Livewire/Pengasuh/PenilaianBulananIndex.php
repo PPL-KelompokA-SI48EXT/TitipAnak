@@ -138,11 +138,16 @@ class PenilaianBulananIndex extends Component
             ->padaPeriode($periode)
             ->exists();
 
-        LaporanPerkembangan::query()->updateOrCreate(
-            [
+        // Dicari lewat whereDate (bukan updateOrCreate) karena kolom tanggal tersimpan beserta jam 00:00:00.
+        $penilaian = LaporanPerkembangan::query()
+            ->where('anak_id', $anak->id)
+            ->padaPeriode($periode)
+            ->first() ?? new LaporanPerkembangan([
                 'anak_id' => $anak->id,
                 'periode_bulan' => $periode->toDateString(),
-            ],
+            ]);
+
+        $penilaian->fill(
             [
                 'pengasuh_id' => auth()->id(),
                 'catatan_motorik' => trim($data['catatan_motorik']),
@@ -151,7 +156,7 @@ class PenilaianBulananIndex extends Component
                 'catatan_kognitif' => trim($data['catatan_kognitif']),
                 'catatan_umum' => filled($data['catatan_umum']) ? trim($data['catatan_umum']) : null,
             ]
-        );
+        )->save();
 
         $nama =$anak->nama_lengkap;
         $labelBulan = $periode->translatedFormat('F Y');$this->batalForm();

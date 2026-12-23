@@ -56,12 +56,12 @@ class JadwalKegiatanModelTest extends TestCase
     {
         $this->kegiatan($this->batita, 'Bermain', 1, '08:00', '09:00');
 
-        $this->assertTrue(JadwalKegiatan::untukKelompok($this->batita->id)->bertabrakan(1, '08:30', '09:30')->exists());
-        $this->assertTrue(JadwalKegiatan::untukKelompok($this->batita->id)->bertabrakan(null, '08:30', '09:30')->exists());
+        $this->assertTrue(JadwalKegiatan::untukKelompok($this->batita->id)->padaHari(1)->bertabrakan('08:30', '09:30')->exists());
+        $this->assertTrue(JadwalKegiatan::untukKelompok($this->batita->id)->padaHari(null)->bertabrakan('08:30', '09:30')->exists());
         // Menempel (09:00 = selesai kegiatan lain) bukan tabrakan.
-        $this->assertFalse(JadwalKegiatan::untukKelompok($this->batita->id)->bertabrakan(1, '09:00', '10:00')->exists());
-        $this->assertFalse(JadwalKegiatan::untukKelompok($this->batita->id)->bertabrakan(2, '08:30', '09:30')->exists());
-        $this->assertFalse(JadwalKegiatan::untukKelompok($this->balita->id)->bertabrakan(1, '08:30', '09:30')->exists());
+        $this->assertFalse(JadwalKegiatan::untukKelompok($this->batita->id)->padaHari(1)->bertabrakan('09:00', '10:00')->exists());
+        $this->assertFalse(JadwalKegiatan::untukKelompok($this->batita->id)->padaHari(2)->bertabrakan('08:30', '09:30')->exists());
+        $this->assertFalse(JadwalKegiatan::untukKelompok($this->balita->id)->padaHari(1)->bertabrakan('08:30', '09:30')->exists());
     }
 
     public function test_label_hari_dan_jenis(): void

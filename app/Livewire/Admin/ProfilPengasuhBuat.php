@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\ProfilPengasuh;
 use App\Models\User;
+use App\Support\AturanProfil;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -57,11 +58,7 @@ class ProfilPengasuhBuat extends Component
                 fn (string $attribute, mixed $value, \Closure $fail) => User::role('pengasuh')->whereKey($value)->exists()
                     ?: $fail('Pilih akun pengasuh yang valid.'),
             ],
-            'nama_lengkap' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'string', 'min:10', 'max:20'],
-            'alamat' => ['nullable', 'string', 'max:500'],
-            'tanggal_bergabung' => ['required', 'date'],
-        ];
+        ] + AturanProfil::rulesPengasuh();
     }
 
     /**
@@ -69,13 +66,15 @@ class ProfilPengasuhBuat extends Component
      */
     protected function validationAttributes(): array
     {
-        return [
-            'pengguna_id' => 'akun pengasuh',
-            'nama_lengkap' => 'nama lengkap',
-            'no_hp' => 'no. HP',
-            'alamat' => 'alamat',
-            'tanggal_bergabung' => 'tanggal bergabung',
-        ];
+        return ['pengguna_id' => 'akun pengasuh'] + AturanProfil::attributesPengasuh();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return AturanProfil::messages();
     }
 
     public function simpan(): void
